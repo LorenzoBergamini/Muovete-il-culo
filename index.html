@@ -3,193 +3,836 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Calcolatore Uscita Rifornimento</title>
+    <title>Calcolatore Rifornimento Supermercato</title>
     <style>
         :root {
-            --bg: #f4f7f6;
-            --primary: #2c3e50;
-            --accent: #3498db;
-            --card-bg: #ffffff;
-            --text: #333333;
+            --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+            --card-bg: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --primary: #3b82f6;
+            --primary-hover: #2563eb;
+            --accent: #10b981;
+            --accent-hover: #059669;
+            --border-color: #334155;
+            --danger: #ef4444;
+            --warning: #f59e0b;
         }
+
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            background-color: var(--bg);
-            color: var(--text);
+            background: var(--bg-gradient);
+            color: var(--text-main);
             margin: 0;
-            padding: 20px;
+            padding: 16px;
+            min-height: 100vh;
             display: flex;
             flex-direction: column;
             align-items: center;
         }
+
         .container {
             width: 100%;
-            max-width: 400px;
-            background: var(--card-bg);
-            padding: 20px;
-            border-radius: 12px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            max-width: 550px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
         }
-        h2 {
+
+        header {
             text-align: center;
-            color: var(--primary);
+            margin-bottom: 8px;
+        }
+
+        header h1 {
+            font-size: 1.8rem;
+            margin: 0 0 4px 0;
+            color: #ffffff;
+            font-weight: 800;
+            letter-spacing: -0.025em;
+        }
+
+        header p {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin: 0;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3), 0 4px 6px -4px rgba(0, 0, 0, 0.3);
+        }
+
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 700;
             margin-top: 0;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 10px;
+            color: #ffffff;
         }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
         .input-group {
-            margin-bottom: 15px;
+            margin-bottom: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
         }
+
+        .input-group.full-width {
+            grid-column: span 2;
+        }
+
         label {
-            display: block;
-            margin-bottom: 5px;
-            font-weight: bold;
-            font-size: 0.9em;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-muted);
         }
+
         input, select {
-            width: 100%;
-            padding: 10px;
-            border: 1px solid #ccc;
-            border-radius: 6px;
+            background-color: #0f172a;
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.2s;
             box-sizing: border-box;
-            font-size: 16px;
-        }
-        button {
             width: 100%;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.3);
+        }
+
+        .badge-day {
+            font-size: 0.75rem;
+            padding: 2px 8px;
+            border-radius: 9999px;
+            background-color: rgba(16, 185, 129, 0.2);
+            color: var(--accent);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            display: inline-block;
+            margin-top: 4px;
+        }
+
+        /* Workers customizer section */
+        .accordion-btn {
+            background: #334155;
+            color: var(--text-main);
+            border: none;
+            border-radius: 8px;
+            padding: 10px 14px;
+            width: 100%;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            transition: background 0.2s;
+        }
+
+        .accordion-btn:hover {
+            background: #475569;
+        }
+
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .accordion-content.open {
+            max-height: 2000px; /* high enough to contain list */
+            margin-top: 8px;
+            margin-bottom: 12px;
+        }
+
+        .common-time-setter {
+            background: rgba(59, 130, 246, 0.1);
+            border: 1px dashed rgba(59, 130, 246, 0.4);
+            border-radius: 10px;
             padding: 12px;
-            background-color: var(--accent);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .common-time-setter div {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 0.8rem;
+            background: var(--primary);
             color: white;
             border: none;
             border-radius: 6px;
-            font-size: 16px;
-            font-weight: bold;
             cursor: pointer;
-            margin-top: 10px;
+            font-weight: 600;
         }
-        button:hover {
-            background-color: #2980b9;
+
+        .btn-small:hover {
+            background: var(--primary-hover);
         }
+
+        .worker-row {
+            background: #111827;
+            border-radius: 10px;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .worker-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 700;
+            font-size: 0.85rem;
+            color: var(--primary);
+            border-bottom: 1px dashed #334155;
+            padding-bottom: 4px;
+        }
+
+        .worker-controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .checkbox-container {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .checkbox-container input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+            accent-color: var(--primary);
+        }
+
+        .btn-calculate {
+            width: 100%;
+            padding: 14px;
+            background-color: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 6px -1px rgba(16, 185, 129, 0.4);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-calculate:hover {
+            background-color: var(--accent-hover);
+            transform: translateY(-1px);
+        }
+
+        .results-section {
+            display: none;
+        }
+
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .results-header h3 {
+            margin: 0;
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+
+        .info-summary {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            padding: 8px 12px;
+            margin-bottom: 12px;
+            border-left: 3px solid var(--primary);
+        }
+
         table {
             width: 100%;
             border-collapse: collapse;
-            margin-top: 20px;
+            font-size: 0.9rem;
         }
-        th, td {
-            padding: 10px;
-            text-align: center;
-            border-bottom: 1px solid #eee;
-        }
+
         th {
-            background-color: var(--primary);
-            color: white;
+            background-color: #0f172a;
+            color: var(--text-muted);
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            padding: 12px 8px;
+            letter-spacing: 0.05em;
+            text-align: center;
+            border-bottom: 2px solid var(--border-color);
         }
-        tr:nth-child(even) {
-            background-color: #f9f9f9;
+
+        td {
+            padding: 12px 8px;
+            text-align: center;
+            border-bottom: 1px solid var(--border-color);
         }
-        .results-container {
-            display: none;
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover {
+            background-color: rgba(255, 255, 255, 0.02);
+        }
+
+        .highlight-row {
+            background-color: rgba(59, 130, 246, 0.08) !important;
+        }
+
+        .text-time-early {
+            color: #fbbf24;
+            font-weight: 700;
+        }
+
+        .text-time-max {
+            color: #38bdf8;
+            font-weight: 700;
+        }
+
+        .text-media {
+            font-weight: bold;
+            font-size: 1rem;
+        }
+
+        footer {
+            text-align: center;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 24px;
+            margin-bottom: 16px;
+        }
+
+        @media (max-width: 480px) {
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+            .input-group.full-width {
+                grid-column: span 1;
+            }
+            .worker-controls {
+                grid-template-columns: 1fr;
+            }
         }
     </style>
 </head>
 <body>
 
 <div class="container">
-    <h2>Turno Rifornimento</h2>
-    
-    <div class="input-group">
-        <label for="colli">Colli Totali</label>
-        <input type="number" id="colli" placeholder="Es. 1388">
+    <header>
+        <h1>Calcolo Uscita Rifornimento</h1>
+        <p>Calcolatore turni personalizzabile per supermarket</p>
+    </header>
+
+    <!-- CARD CONFIGURATION -->
+    <div class="card">
+        <div class="card-title">
+            <span>⚙️</span> Parametri Generali
+        </div>
+
+        <div class="grid-2">
+            <div class="input-group">
+                <label for="colli">Colli Totali</label>
+                <input type="number" id="colli" placeholder="Es. 1388" required>
+            </div>
+
+            <div class="input-group">
+                <label for="scarto">Scarto Avanzi (%)</label>
+                <input type="number" id="scarto" value="7" min="0" max="100">
+            </div>
+
+            <div class="input-group">
+                <label for="giorno">Giorno della Settimana</label>
+                <select id="giorno" onchange="gestisciCambioGiorno()">
+                    <option value="feriale">Lunedì - Sabato (Feriale)</option>
+                    <option value="festivo">Domenica (Festivo)</option>
+                </select>
+                <span id="auto-day-badge" class="badge-day">Rilevamento automatico...</span>
+            </div>
+
+            <div class="input-group">
+                <label for="pausa">Minuti di Pausa (Default)</label>
+                <input type="number" id="pausa" value="30" min="0" max="180">
+            </div>
+
+            <div class="input-group full-width">
+                <label for="persone">Numero Persone in Squadra</label>
+                <input type="number" id="persone" value="6" min="1" max="30" onchange="aggiornaNumeroSquadra()">
+            </div>
+        </div>
+
+        <!-- ACCORDION PER CONFIGURAZIONE SQUADRA -->
+        <button class="accordion-btn" onclick="toggleAccordion(this)">
+            <span>👥 Configurazione Singoli Operatori</span>
+            <span id="accordion-arrow">▼</span>
+        </button>
+        <div class="accordion-content" id="workers-customizer">
+            <!-- Settaggio rapido comune -->
+            <div class="common-time-setter">
+                <label style="color: var(--text-main);">Imposta orario di ingresso comune:</label>
+                <div>
+                    <input type="time" id="common-entry-time" value="20:30" style="max-width: 150px;">
+                    <button class="btn-small" onclick="applicaOrarioComune()">Applica a Tutti</button>
+                </div>
+            </div>
+
+            <div id="workers-list" style="display: flex; flex-direction: column; gap: 8px;">
+                <!-- Righe operatori generate dinamicamente -->
+            </div>
+        </div>
+
+        <button class="btn-calculate" onclick="calcolaTutto()">
+            <span>🚀</span> Calcola Orari Uscita
+        </button>
     </div>
 
-    <div class="input-group">
-        <label for="scarto">Scarto Avanzi (%)</label>
-        <input type="number" id="scarto" value="7" placeholder="Es. 7">
-    </div>
+    <!-- CARD RESULTS -->
+    <div class="card results-section" id="results-card">
+        <div class="results-header">
+            <h3>📈 Orari di Uscita Stimati</h3>
+        </div>
 
-    <div class="input-group">
-        <label for="persone">Numero Persone</label>
-        <input type="number" id="persone" value="6" min="1">
-    </div>
+        <div class="info-summary" id="calc-summary">
+            <!-- Sommario dinamico -->
+        </div>
 
-    <div class="input-group">
-        <label for="giorno">Giorno della settimana</label>
-        <select id="giorno">
-            <option value="feriale">Lunedì - Sabato (inizio 20:30/20:45)</option>
-            <option value="festivo">Domenica (inizio 19:30/19:45)</option>
-        </select>
-    </div>
-
-    <button onclick="calcolaUscita()">Calcola Orari</button>
-
-    <div class="results-container" id="results">
-        <table>
-            <thead>
-                <tr>
-                    <th>Media</th>
-                    <th>Orario di Uscita</th>
-                </tr>
-            </thead>
-            <tbody id="table-body">
+        <div style="overflow-x: auto;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Media</th>
+                        <th>Uscita Anticipata<br><small>(Salta Pausa)</small></th>
+                        <th>Uscita Massima<br><small>(Fatta Pausa)</small></th>
+                    </tr>
+                </thead>
+                <tbody id="results-tbody">
+                    <!-- Risultati generati dinamicamente -->
                 </tbody>
-        </table>
+            </table>
+        </div>
     </div>
+
+    <footer>
+        Calcolatore Turno v2.0 • Salva automaticamente le impostazioni sul tuo dispositivo
+    </footer>
 </div>
 
 <script>
-    function calcolaUscita() {
-        const colli = parseFloat(document.getElementById('colli').value);
-        const scarto = parseFloat(document.getElementById('scarto').value);
-        const persone = parseFloat(document.getElementById('persone').value);
-        const giorno = document.getElementById('giorno').value;
+    // Configurazione operatori globale
+    let operatori = [];
 
-        if (isNaN(colli) || colli <= 0 || isNaN(persone) || persone <= 0) {
-            alert("Inserisci valori validi per colli e persone.");
+    // All'avvio della pagina
+    window.onload = function() {
+        rilevaGiornoAutomatico();
+        caricaImpostazioniSalvate();
+        aggiornaNumeroSquadra(true); // Genera la squadra
+        calcolaTutto(); // Primo calcolo automatico se ci sono già dati
+    };
+
+    // Rileva se oggi è domenica in Italia
+    function rilevaGiornoAutomatico() {
+        try {
+            const opzioni = { timeZone: 'Europe/Rome', weekday: 'long' };
+            const oggiInItalia = new Date().toLocaleDateString('it-IT', opzioni).toLowerCase();
+            const badge = document.getElementById('auto-day-badge');
+            
+            if (oggiInItalia.includes('domenica')) {
+                document.getElementById('giorno').value = 'festivo';
+                badge.innerText = `Oggi è Domenica (Festivo)`;
+            } else {
+                document.getElementById('giorno').value = 'feriale';
+                // Mappa nome giorno per renderlo carino
+                const giorniSettimana = {
+                    'lunedì': 'Lunedì', 'martedì': 'Martedì', 'mercoledì': 'Mercoledì',
+                    'giovedì': 'Giovedì', 'venerdì': 'Venerdì', 'sabato': 'Sabato'
+                };
+                let nomeGiorno = oggiInItalia.charAt(0).toUpperCase() + oggiInItalia.slice(1);
+                for (let g in giorniSettimana) {
+                    if (oggiInItalia.includes(g)) nomeGiorno = giorniSettimana[g];
+                }
+                badge.innerText = `Oggi è ${nomeGiorno} (Feriale)`;
+            }
+        } catch (e) {
+            console.error("Errore nel rilevamento della timezone italiana:", e);
+            document.getElementById('auto-day-badge').style.display = 'none';
+        }
+    }
+
+    // Toggle dell'accordion dei lavoratori
+    function toggleAccordion(btn) {
+        const content = document.getElementById('workers-customizer');
+        const arrow = document.getElementById('accordion-arrow');
+        content.classList.toggle('open');
+        if (content.classList.contains('open')) {
+            arrow.innerText = '▲';
+        } else {
+            arrow.innerText = '▼';
+        }
+    }
+
+    // Quando l'utente cambia manualmente "Feriale/Festivo"
+    function gestisciCambioGiorno() {
+        salvaImpostazioniGenerali();
+        // Reimposta gli orari standard degli operatori in base al giorno
+        ripristinaOrariDefaultSquadra();
+    }
+
+    // Genera o aggiorna la lista degli operatori in base al numero inserito
+    function aggiornaNumeroSquadra(isFirstLoad = false) {
+        const numPersone = parseInt(document.getElementById('persone').value) || 6;
+        const giorno = document.getElementById('giorno').value;
+        
+        // Se caricato da storage, saltiamo la sovrascrittura se gli operatori già esistono
+        if (isFirstLoad && operatori.length === numPersone) {
+            renderOperatori();
             return;
         }
 
-        // Calcolo colli effettivi (togliendo la percentuale di avanzi)
-        const colliNetti = colli * (1 - (scarto / 100));
-
-        // Impostazione orario di partenza in formato decimale (es. 20:30 = 20.5)
-        let orarioBaseDecimale = (giorno === 'feriale') ? 20.5 : 19.5;
-
-        // Calcolo dei lavoratori (primi 2 entrano all'orario base, i restanti 15 min dopo)
-        const lavoratoriAnticipati = Math.min(2, persone);
-        const lavoratoriRitardati = persone - lavoratoriAnticipati;
-
-        const medie = [44, 45, 46, 47, 48, 49, 50, 51];
-        const tableBody = document.getElementById('table-body');
-        tableBody.innerHTML = '';
-
-        medie.forEach(media => {
-            // Ore totali di lavoro (ore-uomo) necessarie
-            const oreUomoTotali = colliNetti / media;
-
-            // Calcolo del tempo 't' trascorso dall'ingresso dei primi due
-            // Formula: t = (Ore Totali + 0.25 * Lavoratori in ritardo) / Totale Persone
-            const tempoTrascorso = (oreUomoTotali + (0.25 * lavoratoriRitardati)) / persone;
-
-            // Calcolo orario di uscita decimale
-            let orarioUscitaDecimale = orarioBaseDecimale + tempoTrascorso;
-
-            // Gestione del passaggio oltre la mezzanotte
-            if (orarioUscitaDecimale >= 24) {
-                orarioUscitaDecimale -= 24;
+        const nuoviOperatori = [];
+        
+        for (let i = 0; i < numPersone; i++) {
+            // Se avevamo già configurato questo operatore, lo teniamo
+            if (operatori[i]) {
+                nuoviOperatori.push(operatori[i]);
+            } else {
+                // Impostiamo l'orario di default
+                let oraDefault = "";
+                if (giorno === 'feriale') {
+                    oraDefault = (i < 2) ? "20:30" : "20:45";
+                } else {
+                    oraDefault = (i < 2) ? "19:30" : "19:45";
+                }
+                
+                nuoviOperatori.push({
+                    id: i + 1,
+                    nome: `Operatore ${i + 1}${i < 2 ? ' (Anticipato)' : ''}`,
+                    oraEntrata: oraDefault,
+                    escePrima: false,
+                    oraUscita: "23:00",
+                    faPausa: true
+                });
             }
+        }
+        
+        operatori = nuoviOperatori;
+        renderOperatori();
+        salvaImpostazioniGenerali();
+    }
 
-            // Conversione in Ore e Minuti
-            const ore = Math.floor(orarioUscitaDecimale);
-            const minuti = Math.round((orarioUscitaDecimale - ore) * 60);
+    // Ripristina gli orari standard del giorno feriale o festivo
+    function ripristinaOrariDefaultSquadra() {
+        const giorno = document.getElementById('giorno').value;
+        operatori.forEach((op, i) => {
+            if (giorno === 'feriale') {
+                op.oraEntrata = (i < 2) ? "20:30" : "20:45";
+            } else {
+                op.oraEntrata = (i < 2) ? "19:30" : "19:45";
+            }
+            op.escePrima = false;
+        });
+        renderOperatori();
+    }
 
-            // Formattazione per la stampa (aggiunge lo zero iniziale se necessario)
-            const oreStr = ore.toString().padStart(2, '0');
-            const minutiStr = minuti.toString().padStart(2, '0');
+    // Renderizza la lista degli input nel DOM
+    function renderOperatori() {
+        const listDiv = document.getElementById('workers-list');
+        listDiv.innerHTML = '';
 
-            // Inserimento riga nella tabella
-            const tr = document.createElement('tr');
-            tr.innerHTML = `<td>${media}</td><td><strong>${oreStr}:${minutiStr}</strong></td>`;
-            tableBody.appendChild(tr);
+        operatori.forEach((op, index) => {
+            const div = document.createElement('div');
+            div.className = 'worker-row';
+            
+            div.innerHTML = `
+                <div class="worker-header">
+                    <span>${op.nome}</span>
+                </div>
+                <div class="worker-controls">
+                    <div class="input-group" style="margin-bottom:0;">
+                        <label>Ora Entrata</label>
+                        <input type="time" value="${op.oraEntrata}" onchange="aggiornaDatoOperatore(${index}, 'oraEntrata', this.value)">
+                    </div>
+                    
+                    <div style="display: flex; flex-direction: column; gap: 8px; justify-content: center;">
+                        <label class="checkbox-container">
+                            <input type="checkbox" ${op.faPausa ? 'checked' : ''} onchange="aggiornaDatoOperatore(${index}, 'faPausa', this.checked)">
+                            Fa Pausa
+                        </label>
+                        <label class="checkbox-container">
+                            <input type="checkbox" id="chk-esce-${index}" ${op.escePrima ? 'checked' : ''} onchange="toggleEscePrima(${index}, this.checked)">
+                            Esce Prima
+                        </label>
+                    </div>
+                </div>
+                
+                <div id="esce-prima-container-${index}" class="input-group" style="display: ${op.escePrima ? 'block' : 'none'}; margin-bottom: 0; margin-top: 4px;">
+                    <label>Ora di Uscita Fissa (Uscita anticipata)</label>
+                    <input type="time" value="${op.oraUscita}" onchange="aggiornaDatoOperatore(${index}, 'oraUscita', this.value)">
+                </div>
+            `;
+            listDiv.appendChild(div);
+        });
+    }
+
+    // Aggiorna singoli campi degli operatori
+    function aggiornaDatoOperatore(index, campo, valore) {
+        operatori[index][campo] = valore;
+        salvaImpostazioniGenerali();
+    }
+
+    function toggleEscePrima(index, checked) {
+        operatori[index].escePrima = checked;
+        const container = document.getElementById(`esce-prima-container-${index}`);
+        container.style.display = checked ? 'block' : 'none';
+        salvaImpostazioniGenerali();
+    }
+
+    // Applica un orario di ingresso comune a tutti gli operatori
+    function applicaOrarioComune() {
+        const orarioComune = document.getElementById('common-entry-time').value;
+        if (!orarioComune) return;
+        
+        operatori.forEach(op => {
+            op.oraEntrata = orarioComune;
+        });
+        renderOperatori();
+        salvaImpostazioniGenerali();
+    }
+
+    // Funzione helper per convertire HH:MM in ore decimali
+    function timeToDecimal(timeStr) {
+        const [h, m] = timeStr.split(':').map(Number);
+        return h + (m / 60);
+    }
+
+    // Funzione helper per calcolare la differenza in ore (gestisce il passaggio di mezzanotte)
+    function getDiffInHours(startDec, endDec) {
+        let diff = endDec - startDec;
+        if (diff < 0) {
+            diff += 24;
+        }
+        return diff;
+    }
+
+    // Calcolo Core della logica di uscita
+    function calcolaTutto() {
+        const colli = parseFloat(document.getElementById('colli').value);
+        const scarto = parseFloat(document.getElementById('scarto').value) || 0;
+        const defaultPausaMinuti = parseFloat(document.getElementById('pausa').value) || 0;
+
+        if (isNaN(colli) || colli <= 0) {
+            // Non mostriamo l'errore all'avvio se il campo è vuoto
+            return;
+        }
+
+        const colliNetti = colli * (1 - (scarto / 100));
+        
+        // Trova l'orario minimo di ingresso come base per il calcolo lineare senza bug di mezzanotte
+        let orarioMinimoIngresso = 24;
+        operatori.forEach(op => {
+            const dec = timeToDecimal(op.oraEntrata);
+            if (dec < orarioMinimoIngresso) {
+                orarioMinimoIngresso = dec;
+            }
         });
 
-        document.getElementById('results').style.display = 'block';
+        const medie = [44, 45, 46, 47, 48, 49, 50, 51];
+        const tbody = document.getElementById('results-tbody');
+        tbody.innerHTML = '';
+
+        medie.forEach(media => {
+            const oreUomoTotaliRichieste = colliNetti / media;
+
+            // Faremo due calcoli separati: 
+            // 1) "Senza Pausa" (quindi pausa = 0 per tutti, per chi salta o se la pausa è scalata dall'orario di uscita)
+            // 2) "Con Pausa" (la pausa configurata viene inserita nel computo dei lavoratori presenti)
+            
+            const uscitaSenzaPausa = eseguiCalcoloUscita(oreUomoTotaliRichieste, 0, orarioMinimoIngresso);
+            const uscitaConPausa = eseguiCalcoloUscita(oreUomoTotaliRichieste, defaultPausaMinuti / 60, orarioMinimoIngresso);
+
+            const tr = document.createElement('tr');
+            if (media === 50 || media === 51) {
+                tr.className = 'highlight-row';
+            }
+            
+            tr.innerHTML = `
+                <td class="text-media">${media}</td>
+                <td class="text-time-early">${uscitaSenzaPausa}</td>
+                <td class="text-time-max">${uscitaConPausa}</td>
+            `;
+            tbody.appendChild(tr);
+        });
+
+        // Mostra sommario
+        const summaryDiv = document.getElementById('calc-summary');
+        summaryDiv.innerHTML = `
+            <strong>Colli Netti da caricare:</strong> ${Math.round(colliNetti)} 
+            <small>(Avanzi stimati: ${Math.round(colli * (scarto/100))} colli)</small><br>
+            <strong>Squadra:</strong> ${operatori.length} persone configurate.<br>
+            <strong>Pausa configurata:</strong> ${defaultPausaMinuti} minuti per chi fa la pausa.
+        `;
+
+        document.getElementById('results-card').style.display = 'block';
+        salvaImpostazioniGenerali();
+    }
+
+    // Algoritmo matematico per calcolare l'orario di uscita comune dei lavoratori non-fixed
+    function eseguiCalcoloUscita(oreUomoTotali, pausaFrazioneOre, baseTime) {
+        // Separiamo i lavoratori fissi (che escono prima) da quelli standard
+        let oreUomoLavorateDaFissi = 0;
+        
+        const standardWorkers = [];
+        
+        operatori.forEach(op => {
+            const entryDec = timeToDecimal(op.oraEntrata);
+            const opPausa = op.faPausa ? pausaFrazioneOre : 0;
+            
+            // Convertiamo gli orari in offset lineari rispetto a "baseTime" per gestire la mezzanotte
+            const entryOffset = (entryDec - baseTime + 24) % 24;
+
+            if (op.escePrima) {
+                const exitDec = timeToDecimal(op.oraUscita);
+                const exitOffset = (exitDec - baseTime + 24) % 24;
+                
+                // Ore totali di presenza di questo lavoratore fisso
+                let presenza = exitOffset - entryOffset;
+                if (presenza < 0) presenza += 24;
+                
+                // Sottraiamo la pausa se applicabile (ma non scendiamo sotto zero)
+                const lavoroNetto = Math.max(0, presenza - opPausa);
+                oreUomoLavorateDaFissi += lavoroNetto;
+            } else {
+                standardWorkers.push({
+                    entryOffset: entryOffset,
+                    pausa: opPausa
+                });
+            }
+        });
+
+        const oreUomoRimanenti = Math.max(0, oreUomoTotali - oreUomoLavorateDaFissi);
+        const N = standardWorkers.length;
+
+        if (N === 0) {
+            // Se tutti sono fissi, l'orario di uscita massimo non si applica, mostriamo "Fissi"
+            return "N/D (Tutti Fissi)";
+        }
+
+        // Calcolo dell'offset di uscita comune per i lavoratori standard
+        // Somma_su_standard(t_offset - entryOffset_j - pausa_j) = oreUomoRimanenti
+        // N * t_offset - Somma(entryOffset_j + pausa_j) = oreUomoRimanenti
+        // t_offset = (oreUomoRimanenti + Somma(entryOffset_j + pausa_j)) / N
+        
+        let sumOffsetsAndBreaks = 0;
+        standardWorkers.forEach(sw => {
+            sumOffsetsAndBreaks += (sw.entryOffset + sw.pausa);
+        });
+
+        const exitOffsetComune = (oreUomoRimanenti + sumOffsetsAndBreaks) / N;
+
+        // Convertiamo l'offset in orario assoluto
+        let exitDecComune = (baseTime + exitOffsetComune) % 24;
+
+        // Conversione in Ore e Minuti
+        const ore = Math.floor(exitDecComune);
+        const minuti = Math.round((exitDecComune - ore) * 60);
+
+        // Formattazione
+        const oreStr = ore.toString().padStart(2, '0');
+        const minutiStr = (minuti === 60 ? 0 : minuti).toString().padStart(2, '0');
+        const oreFinali = (minuti === 60 ? (ore + 1) % 24 : ore).toString().padStart(2, '0');
+
+        return `${oreFinali}:${minutiStr}`;
+    }
+
+    // SALVATAGGIO DEI DATI IN LOCALSTORAGE
+    function salvaImpostazioniGenerali() {
+        const colli = document.getElementById('colli').value;
+        const scarto = document.getElementById('scarto').value;
+        const giorno = document.getElementById('giorno').value;
+        const pausa = document.getElementById('pausa').value;
+        const persone = document.getElementById('persone').value;
+
+        localStorage.setItem('rif_colli', colli);
+        localStorage.setItem('rif_scarto', scarto);
+        localStorage.setItem('rif_giorno', giorno);
+        localStorage.setItem('rif_pausa', pausa);
+        localStorage.setItem('rif_persone', persone);
+        localStorage.setItem('rif_operatori_json', JSON.stringify(operatori));
+    }
+
+    function caricaImpostazioniSalvate() {
+        if (localStorage.getItem('rif_colli') !== null) {
+            document.getElementById('colli').value = localStorage.getItem('rif_colli');
+        }
+        if (localStorage.getItem('rif_scarto') !== null) {
+            document.getElementById('scarto').value = localStorage.getItem('rif_scarto');
+        }
+        if (localStorage.getItem('rif_giorno') !== null) {
+            document.getElementById('giorno').value = localStorage.getItem('rif_giorno');
+        }
+        if (localStorage.getItem('rif_pausa') !== null) {
+            document.getElementById('pausa').value = localStorage.getItem('rif_pausa');
+        }
+        if (localStorage.getItem('rif_persone') !== null) {
+            document.getElementById('persone').value = localStorage.getItem('rif_persone');
+        }
+        if (localStorage.getItem('rif_operatori_json') !== null) {
+            try {
+                operatori = JSON.parse(localStorage.getItem('rif_operatori_json'));
+            } catch (e) {
+                console.error("Errore nel parse degli operatori salvati, verranno resettati.", e);
+            }
+        }
     }
 </script>
 
