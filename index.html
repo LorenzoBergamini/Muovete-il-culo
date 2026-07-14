@@ -352,6 +352,31 @@
             font-size: 1rem;
         }
 
+        /* Nuova sezione "Saltate la pausa" */
+        .box-saltate-pausa {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 12px 16px;
+            margin-top: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .box-saltate-pausa label {
+            margin-bottom: 0;
+            font-size: 0.95rem;
+            color: var(--text-main);
+        }
+
+        .box-saltate-pausa select {
+            max-width: 100px;
+            padding: 6px 10px;
+            font-size: 0.95rem;
+        }
+
         footer {
             text-align: center;
             font-size: 0.75rem;
@@ -381,8 +406,7 @@
 
 <div class="container">
     <header>
-        <h1>Calcolo Uscita Rifornimento</h1>
-        <p>Calcolatore turni personalizzabile per supermarket</p>
+        <h1>A che ora dobbiamo uscire oggi?</h1>
     </header>
 
     <!-- CARD CONFIGURATION -->
@@ -406,41 +430,25 @@
             </div>
         </div>
         
-        <div class="card-title" style="margin-top: 20px;">
-            <span>⚙️</span> Parametri Generali
+        <div class="input-group" style="margin-top: 10px;">
+            <label for="giorno">Giorno</label>
+            <select id="giorno" onchange="gestisciCambioGiorno()">
+                <option value="feriale">Lunedì - Sabato (Feriale)</option>
+                <option value="domenica">Domenica</option>
+                <option value="festivo">Festivo (00:00)</option>
+            </select>
+            <span id="auto-day-badge" class="badge-day" style="width: fit-content;">Rilevamento automatico...</span>
         </div>
 
-        <div class="grid-2">
-            <div class="input-group">
-                <label for="scarto">Scarto Avanzi (%)</label>
-                <input type="number" id="scarto" value="7" min="0" max="100">
-            </div>
-
-            <div class="input-group">
-                <label for="giorno">Giorno</label>
-                <select id="giorno" onchange="gestisciCambioGiorno()">
-                    <option value="feriale">Lunedì - Sabato (Feriale)</option>
-                    <option value="domenica">Domenica</option>
-                    <option value="festivo">Festivo (00:00)</option>
-                </select>
-                <span id="auto-day-badge" class="badge-day">Rilevamento automatico...</span>
-            </div>
-
-            <div class="input-group">
-                <label for="pausa">Minuti di Pausa</label>
-                <input type="number" id="pausa" value="30" min="0" max="180">
-            </div>
-
-            <div class="input-group">
-                <label for="persone">Numero Persone</label>
-                <input type="number" id="persone" value="6" min="1" max="30" onchange="aggiornaNumeroSquadra()">
-            </div>
+        <div class="input-group" style="margin-top: 10px;">
+            <label for="persone">Numero Persone in Squadra</label>
+            <input type="number" id="persone" value="6" min="1" max="30" onchange="aggiornaNumeroSquadra()">
         </div>
 
         <!-- ACCORDION PER CONFIGURAZIONE SQUADRA -->
-        <button class="accordion-btn" onclick="toggleAccordion(this)">
+        <button class="accordion-btn" onclick="toggleAccordion('workers-customizer', this)" style="margin-top: 10px;">
             <span>👥 Configurazione Singoli Operatori</span>
-            <span id="accordion-arrow">▼</span>
+            <span class="accordion-arrow">▼</span>
         </button>
         <div class="accordion-content" id="workers-customizer">
             <div class="common-time-setter">
@@ -456,7 +464,34 @@
             </div>
         </div>
 
-        <button class="btn-calculate" onclick="calcolaTutto()">
+        <!-- RIQUADRO "SALTATE LA PAUSA?" -->
+        <div class="box-saltate-pausa">
+            <label for="salta-pausa"><strong>Saltate la pausa?</strong></label>
+            <select id="salta-pausa" onchange="gestisciSaltaPausa()">
+                <option value="no">No</option>
+                <option value="si">Sì</option>
+            </select>
+        </div>
+
+        <!-- ACCORDION PER PARAMETRI EXTRA -->
+        <button class="accordion-btn" onclick="toggleAccordion('extra-params', this)" style="margin-top: 10px; background: #1e293b; border: 1px dashed var(--border-color);">
+            <span>⚙️ Parametri Extra (Pausa e Scarto)</span>
+            <span class="accordion-arrow">▼</span>
+        </button>
+        <div class="accordion-content" id="extra-params">
+            <div class="grid-2" style="margin-top: 8px; margin-bottom: 8px;">
+                <div class="input-group" style="margin-bottom: 0;">
+                    <label for="scarto">Scarto Avanzi (%)</label>
+                    <input type="number" id="scarto" value="7" min="0" max="100">
+                </div>
+                <div class="input-group" style="margin-bottom: 0;">
+                    <label for="pausa">Minuti di Pausa</label>
+                    <input type="number" id="pausa" value="30" min="0" max="180">
+                </div>
+            </div>
+        </div>
+
+        <button class="btn-calculate" onclick="calcolaTutto()" style="margin-top: 20px;">
             <span>🚀</span> Calcola Orari Uscita
         </button>
     </div>
@@ -473,12 +508,8 @@
 
         <div style="overflow-x: auto;">
             <table>
-                <thead>
-                    <tr>
-                        <th>Media</th>
-                        <th>USCITA ANTICIPATA<br><small>(PAUSA AGGIUNTA)</small></th>
-                        <th>USCITA MASSIMA<br><small>(PAUSA TOLTA)</small></th>
-                    </tr>
+                <thead id="results-thead">
+                    <!-- Intestazione dinamica -->
                 </thead>
                 <tbody id="results-tbody">
                     <!-- Risultati generati dinamicamente -->
@@ -488,7 +519,7 @@
     </div>
 
     <footer>
-        Calcolatore Turno v2.2 • Salva automaticamente le impostazioni sul tuo dispositivo
+        Per favore assumetemi negli uffici 😭
     </footer>
 </div>
 
@@ -529,9 +560,9 @@
         }
     }
 
-    function toggleAccordion(btn) {
-        const content = document.getElementById('workers-customizer');
-        const arrow = document.getElementById('accordion-arrow');
+    function toggleAccordion(id, btn) {
+        const content = document.getElementById(id);
+        const arrow = btn.querySelector('.accordion-arrow');
         content.classList.toggle('open');
         if (content.classList.contains('open')) {
             arrow.innerText = '▲';
@@ -544,6 +575,11 @@
         document.getElementById('auto-day-badge').style.display = 'none'; // Nascondi il badge se cambia manualmente
         salvaImpostazioniGenerali();
         ripristinaOrariDefaultSquadra();
+    }
+
+    function gestisciSaltaPausa() {
+        salvaImpostazioniGenerali();
+        calcolaTutto();
     }
 
     function aggiornaNumeroSquadra(isFirstLoad = false) {
@@ -679,6 +715,7 @@
         
         const scarto = parseFloat(document.getElementById('scarto').value) || 0;
         const defaultPausaMinuti = parseFloat(document.getElementById('pausa').value) || 0;
+        const saltaPausa = document.getElementById('salta-pausa').value;
 
         if (colli <= 0) {
             return;
@@ -693,6 +730,25 @@
                 orarioMinimoIngresso = dec;
             }
         });
+
+        // Generazione dell'intestazione della tabella in base alla selezione "Saltate la pausa?"
+        const thead = document.getElementById('results-thead');
+        if (saltaPausa === 'si') {
+            thead.innerHTML = `
+                <tr>
+                    <th>Media</th>
+                    <th>USCITA ANTICIPATA<br><small>(PAUSA AGGIUNTA)</small></th>
+                    <th>USCITA MASSIMA<br><small>(PAUSA TOLTA)</small></th>
+                </tr>
+            `;
+        } else {
+            thead.innerHTML = `
+                <tr>
+                    <th>Media</th>
+                    <th>USCITA STIMATA</th>
+                </tr>
+            `;
+        }
 
         const medie = [44, 45, 46, 47, 48, 49, 50, 51];
         const tbody = document.getElementById('results-tbody');
@@ -709,11 +765,19 @@
                 tr.className = 'highlight-row';
             }
             
-            tr.innerHTML = `
-                <td class="text-media">${media}</td>
-                <td class="text-time-early">${uscitaSenzaPausa}</td>
-                <td class="text-time-max">${uscitaConPausa}</td>
-            `;
+            if (saltaPausa === 'si') {
+                tr.innerHTML = `
+                    <td class="text-media">${media}</td>
+                    <td class="text-time-early">${uscitaSenzaPausa}</td>
+                    <td class="text-time-max">${uscitaConPausa}</td>
+                `;
+            } else {
+                // Se NON saltano la pausa, c'è solo un'unica colonna "USCITA STIMATA" che rappresenta l'orario effettivo di uscita comprensivo di pausa
+                tr.innerHTML = `
+                    <td class="text-media">${media}</td>
+                    <td class="text-time-max">${uscitaConPausa}</td>
+                `;
+            }
             tbody.appendChild(tr);
         });
 
@@ -772,48 +836,44 @@
         let exitDecComune = (baseTime + exitOffsetComune) % 24;
 
         const ore = Math.floor(exitDecComune);
-        const minuti = Math.round((exitDecComune - ore) * 60);
+        const BasinMin = (exitDecComune - ore) * 60;
+        const minuti = Math.round(BasinMin);
 
-        const oreStr = ore.toString().padStart(2, '0');
-        const minutiStr = (minuti === 60 ? 0 : minuti).toString().padStart(2, '0');
-        const oreFinali = (minuti === 60 ? (ore + 1) % 24 : ore).toString().padStart(2, '0');
+        let oreFinali = ore;
+        let minutiFinali = minuti;
+        if (minutiFinali === 60) {
+            minutiFinali = 0;
+            oreFinali = (oreFinali + 1) % 24;
+        }
 
-        return `${oreFinali}:${minutiStr}`;
+        const oreStr = oreFinali.toString().padStart(2, '0');
+        const minutiStr = minutiFinali.toString().padStart(2, '0');
+
+        return `${oreStr}:${minutiStr}`;
     }
 
     function salvaImpostazioniGenerali() {
-        localStorage.setItem('rif_colli_sala', document.getElementById('colli-sala').value);
-        localStorage.setItem('rif_colli_freschi', document.getElementById('colli-freschi').value);
-        localStorage.setItem('rif_colli_gelo', document.getElementById('colli-gelo').value);
-        
         localStorage.setItem('rif_scarto', document.getElementById('scarto').value);
-        localStorage.setItem('rif_giorno', document.getElementById('giorno').value);
         localStorage.setItem('rif_pausa', document.getElementById('pausa').value);
         localStorage.setItem('rif_persone', document.getElementById('persone').value);
-        localStorage.setItem('rif_operatori_json', JSON.stringify(operatori));
+        localStorage.setItem('rif_salta_pausa', document.getElementById('salta-pausa').value);
     }
 
     function caricaImpostazioniSalvate() {
-        if (localStorage.getItem('rif_colli_sala') !== null) document.getElementById('colli-sala').value = localStorage.getItem('rif_colli_sala');
-        if (localStorage.getItem('rif_colli_freschi') !== null) document.getElementById('colli-freschi').value = localStorage.getItem('rif_colli_freschi');
-        if (localStorage.getItem('rif_colli_gelo') !== null) document.getElementById('colli-gelo').value = localStorage.getItem('rif_colli_gelo');
-        
         if (localStorage.getItem('rif_scarto') !== null) document.getElementById('scarto').value = localStorage.getItem('rif_scarto');
         if (localStorage.getItem('rif_pausa') !== null) document.getElementById('pausa').value = localStorage.getItem('rif_pausa');
         if (localStorage.getItem('rif_persone') !== null) document.getElementById('persone').value = localStorage.getItem('rif_persone');
         
+        if (localStorage.getItem('rif_salta_pausa') !== null) {
+            document.getElementById('salta-pausa').value = localStorage.getItem('rif_salta_pausa');
+        } else {
+            document.getElementById('salta-pausa').value = 'no';
+        }
+
         if (localStorage.getItem('rif_giorno') !== null) {
             document.getElementById('giorno').value = localStorage.getItem('rif_giorno');
             if (localStorage.getItem('rif_giorno') === 'festivo') {
                 document.getElementById('auto-day-badge').style.display = 'none';
-            }
-        }
-        
-        if (localStorage.getItem('rif_operatori_json') !== null) {
-            try {
-                operatori = JSON.parse(localStorage.getItem('rif_operatori_json'));
-            } catch (e) {
-                console.error("Errore nel parse degli operatori salvati.", e);
             }
         }
     }
