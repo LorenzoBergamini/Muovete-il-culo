@@ -85,6 +85,13 @@
             gap: 12px;
         }
 
+        .grid-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
         .input-group {
             margin-bottom: 12px;
             display: flex;
@@ -131,7 +138,6 @@
             margin-top: 4px;
         }
 
-        /* Workers customizer section */
         .accordion-btn {
             background: #334155;
             color: var(--text-main);
@@ -164,7 +170,7 @@
         }
 
         .accordion-content.open {
-            max-height: 2000px; /* high enough to contain list */
+            max-height: 2000px;
             margin-top: 8px;
             margin-bottom: 12px;
         }
@@ -358,6 +364,10 @@
             .grid-2 {
                 grid-template-columns: 1fr;
             }
+            .grid-3 {
+                grid-template-columns: 1fr;
+                gap: 8px;
+            }
             .input-group.full-width {
                 grid-column: span 1;
             }
@@ -378,36 +388,51 @@
     <!-- CARD CONFIGURATION -->
     <div class="card">
         <div class="card-title">
+            <span>📦</span> Colli da caricare
+        </div>
+
+        <div class="grid-3">
+            <div class="input-group">
+                <label for="colli-sala">Colli Sala</label>
+                <input type="number" id="colli-sala" placeholder="0" min="0">
+            </div>
+            <div class="input-group">
+                <label for="colli-freschi">Colli Freschi</label>
+                <input type="number" id="colli-freschi" placeholder="0" min="0">
+            </div>
+            <div class="input-group">
+                <label for="colli-gelo">Colli Gelo</label>
+                <input type="number" id="colli-gelo" placeholder="0" min="0">
+            </div>
+        </div>
+        
+        <div class="card-title" style="margin-top: 20px;">
             <span>⚙️</span> Parametri Generali
         </div>
 
         <div class="grid-2">
-            <div class="input-group">
-                <label for="colli">Colli Totali</label>
-                <input type="number" id="colli" placeholder="Es. 1388" required>
-            </div>
-
             <div class="input-group">
                 <label for="scarto">Scarto Avanzi (%)</label>
                 <input type="number" id="scarto" value="7" min="0" max="100">
             </div>
 
             <div class="input-group">
-                <label for="giorno">Giorno della Settimana</label>
+                <label for="giorno">Giorno</label>
                 <select id="giorno" onchange="gestisciCambioGiorno()">
                     <option value="feriale">Lunedì - Sabato (Feriale)</option>
-                    <option value="festivo">Domenica (Festivo)</option>
+                    <option value="domenica">Domenica</option>
+                    <option value="festivo">Festivo (00:00)</option>
                 </select>
                 <span id="auto-day-badge" class="badge-day">Rilevamento automatico...</span>
             </div>
 
             <div class="input-group">
-                <label for="pausa">Minuti di Pausa (Default)</label>
+                <label for="pausa">Minuti di Pausa</label>
                 <input type="number" id="pausa" value="30" min="0" max="180">
             </div>
 
-            <div class="input-group full-width">
-                <label for="persone">Numero Persone in Squadra</label>
+            <div class="input-group">
+                <label for="persone">Numero Persone</label>
                 <input type="number" id="persone" value="6" min="1" max="30" onchange="aggiornaNumeroSquadra()">
             </div>
         </div>
@@ -418,7 +443,6 @@
             <span id="accordion-arrow">▼</span>
         </button>
         <div class="accordion-content" id="workers-customizer">
-            <!-- Settaggio rapido comune -->
             <div class="common-time-setter">
                 <label style="color: var(--text-main);">Imposta orario di ingresso comune:</label>
                 <div>
@@ -452,8 +476,8 @@
                 <thead>
                     <tr>
                         <th>Media</th>
-                        <th>Uscita Anticipata<br><small>(Salta Pausa)</small></th>
-                        <th>Uscita Massima<br><small>(Fatta Pausa)</small></th>
+                        <th>USCITA ANTICIPATA<br><small>(PAUSA AGGIUNTA)</small></th>
+                        <th>USCITA MASSIMA<br><small>(PAUSA TOLTA)</small></th>
                     </tr>
                 </thead>
                 <tbody id="results-tbody">
@@ -464,23 +488,20 @@
     </div>
 
     <footer>
-        Calcolatore Turno v2.0 • Salva automaticamente le impostazioni sul tuo dispositivo
+        Calcolatore Turno v2.2 • Salva automaticamente le impostazioni sul tuo dispositivo
     </footer>
 </div>
 
 <script>
-    // Configurazione operatori globale
     let operatori = [];
 
-    // All'avvio della pagina
     window.onload = function() {
         rilevaGiornoAutomatico();
         caricaImpostazioniSalvate();
-        aggiornaNumeroSquadra(true); // Genera la squadra
-        calcolaTutto(); // Primo calcolo automatico se ci sono già dati
+        aggiornaNumeroSquadra(true);
+        calcolaTutto();
     };
 
-    // Rileva se oggi è domenica in Italia
     function rilevaGiornoAutomatico() {
         try {
             const opzioni = { timeZone: 'Europe/Rome', weekday: 'long' };
@@ -488,11 +509,10 @@
             const badge = document.getElementById('auto-day-badge');
             
             if (oggiInItalia.includes('domenica')) {
-                document.getElementById('giorno').value = 'festivo';
-                badge.innerText = `Oggi è Domenica (Festivo)`;
+                document.getElementById('giorno').value = 'domenica';
+                badge.innerText = `Oggi è Domenica`;
             } else {
                 document.getElementById('giorno').value = 'feriale';
-                // Mappa nome giorno per renderlo carino
                 const giorniSettimana = {
                     'lunedì': 'Lunedì', 'martedì': 'Martedì', 'mercoledì': 'Mercoledì',
                     'giovedì': 'Giovedì', 'venerdì': 'Venerdì', 'sabato': 'Sabato'
@@ -501,7 +521,7 @@
                 for (let g in giorniSettimana) {
                     if (oggiInItalia.includes(g)) nomeGiorno = giorniSettimana[g];
                 }
-                badge.innerText = `Oggi è ${nomeGiorno} (Feriale)`;
+                badge.innerText = `Oggi è ${nomeGiorno}`;
             }
         } catch (e) {
             console.error("Errore nel rilevamento della timezone italiana:", e);
@@ -509,7 +529,6 @@
         }
     }
 
-    // Toggle dell'accordion dei lavoratori
     function toggleAccordion(btn) {
         const content = document.getElementById('workers-customizer');
         const arrow = document.getElementById('accordion-arrow');
@@ -521,19 +540,16 @@
         }
     }
 
-    // Quando l'utente cambia manualmente "Feriale/Festivo"
     function gestisciCambioGiorno() {
+        document.getElementById('auto-day-badge').style.display = 'none'; // Nascondi il badge se cambia manualmente
         salvaImpostazioniGenerali();
-        // Reimposta gli orari standard degli operatori in base al giorno
         ripristinaOrariDefaultSquadra();
     }
 
-    // Genera o aggiorna la lista degli operatori in base al numero inserito
     function aggiornaNumeroSquadra(isFirstLoad = false) {
         const numPersone = parseInt(document.getElementById('persone').value) || 6;
         const giorno = document.getElementById('giorno').value;
         
-        // Se caricato da storage, saltiamo la sovrascrittura se gli operatori già esistono
         if (isFirstLoad && operatori.length === numPersone) {
             renderOperatori();
             return;
@@ -542,21 +558,21 @@
         const nuoviOperatori = [];
         
         for (let i = 0; i < numPersone; i++) {
-            // Se avevamo già configurato questo operatore, lo teniamo
             if (operatori[i]) {
                 nuoviOperatori.push(operatori[i]);
             } else {
-                // Impostiamo l'orario di default
-                let oraDefault = "";
+                let oraDefault = "00:00";
                 if (giorno === 'feriale') {
                     oraDefault = (i < 2) ? "20:30" : "20:45";
-                } else {
+                } else if (giorno === 'domenica') {
                     oraDefault = (i < 2) ? "19:30" : "19:45";
+                } else if (giorno === 'festivo') {
+                    oraDefault = "00:00";
                 }
                 
                 nuoviOperatori.push({
                     id: i + 1,
-                    nome: `Operatore ${i + 1}${i < 2 ? ' (Anticipato)' : ''}`,
+                    nome: `Operatore ${i + 1}${i < 2 && giorno !== 'festivo' ? ' (Anticipato)' : ''}`,
                     oraEntrata: oraDefault,
                     escePrima: false,
                     oraUscita: "23:00",
@@ -570,21 +586,24 @@
         salvaImpostazioniGenerali();
     }
 
-    // Ripristina gli orari standard del giorno feriale o festivo
     function ripristinaOrariDefaultSquadra() {
         const giorno = document.getElementById('giorno').value;
         operatori.forEach((op, i) => {
             if (giorno === 'feriale') {
                 op.oraEntrata = (i < 2) ? "20:30" : "20:45";
-            } else {
+                op.nome = `Operatore ${i + 1}${i < 2 ? ' (Anticipato)' : ''}`;
+            } else if (giorno === 'domenica') {
                 op.oraEntrata = (i < 2) ? "19:30" : "19:45";
+                op.nome = `Operatore ${i + 1}${i < 2 ? ' (Anticipato)' : ''}`;
+            } else if (giorno === 'festivo') {
+                op.oraEntrata = "00:00";
+                op.nome = `Operatore ${i + 1}`;
             }
             op.escePrima = false;
         });
         renderOperatori();
     }
 
-    // Renderizza la lista degli input nel DOM
     function renderOperatori() {
         const listDiv = document.getElementById('workers-list');
         listDiv.innerHTML = '';
@@ -624,7 +643,6 @@
         });
     }
 
-    // Aggiorna singoli campi degli operatori
     function aggiornaDatoOperatore(index, campo, valore) {
         operatori[index][campo] = valore;
         salvaImpostazioniGenerali();
@@ -637,7 +655,6 @@
         salvaImpostazioniGenerali();
     }
 
-    // Applica un orario di ingresso comune a tutti gli operatori
     function applicaOrarioComune() {
         const orarioComune = document.getElementById('common-entry-time').value;
         if (!orarioComune) return;
@@ -649,35 +666,26 @@
         salvaImpostazioniGenerali();
     }
 
-    // Funzione helper per convertire HH:MM in ore decimali
     function timeToDecimal(timeStr) {
         const [h, m] = timeStr.split(':').map(Number);
         return h + (m / 60);
     }
 
-    // Funzione helper per calcolare la differenza in ore (gestisce il passaggio di mezzanotte)
-    function getDiffInHours(startDec, endDec) {
-        let diff = endDec - startDec;
-        if (diff < 0) {
-            diff += 24;
-        }
-        return diff;
-    }
-
-    // Calcolo Core della logica di uscita
     function calcolaTutto() {
-        const colli = parseFloat(document.getElementById('colli').value);
+        const colliSala = parseFloat(document.getElementById('colli-sala').value) || 0;
+        const colliFreschi = parseFloat(document.getElementById('colli-freschi').value) || 0;
+        const colliGelo = parseFloat(document.getElementById('colli-gelo').value) || 0;
+        const colli = colliSala + colliFreschi + colliGelo;
+        
         const scarto = parseFloat(document.getElementById('scarto').value) || 0;
         const defaultPausaMinuti = parseFloat(document.getElementById('pausa').value) || 0;
 
-        if (isNaN(colli) || colli <= 0) {
-            // Non mostriamo l'errore all'avvio se il campo è vuoto
+        if (colli <= 0) {
             return;
         }
 
         const colliNetti = colli * (1 - (scarto / 100));
         
-        // Trova l'orario minimo di ingresso come base per il calcolo lineare senza bug di mezzanotte
         let orarioMinimoIngresso = 24;
         operatori.forEach(op => {
             const dec = timeToDecimal(op.oraEntrata);
@@ -693,10 +701,6 @@
         medie.forEach(media => {
             const oreUomoTotaliRichieste = colliNetti / media;
 
-            // Faremo due calcoli separati: 
-            // 1) "Senza Pausa" (quindi pausa = 0 per tutti, per chi salta o se la pausa è scalata dall'orario di uscita)
-            // 2) "Con Pausa" (la pausa configurata viene inserita nel computo dei lavoratori presenti)
-            
             const uscitaSenzaPausa = eseguiCalcoloUscita(oreUomoTotaliRichieste, 0, orarioMinimoIngresso);
             const uscitaConPausa = eseguiCalcoloUscita(oreUomoTotaliRichieste, defaultPausaMinuti / 60, orarioMinimoIngresso);
 
@@ -713,42 +717,35 @@
             tbody.appendChild(tr);
         });
 
-        // Mostra sommario
         const summaryDiv = document.getElementById('calc-summary');
         summaryDiv.innerHTML = `
+            <strong>Totale Colli:</strong> ${colli} (Sala: ${colliSala}, Freschi: ${colliFreschi}, Gelo: ${colliGelo})<br>
             <strong>Colli Netti da caricare:</strong> ${Math.round(colliNetti)} 
             <small>(Avanzi stimati: ${Math.round(colli * (scarto/100))} colli)</small><br>
-            <strong>Squadra:</strong> ${operatori.length} persone configurate.<br>
-            <strong>Pausa configurata:</strong> ${defaultPausaMinuti} minuti per chi fa la pausa.
+            <strong>Squadra:</strong> ${operatori.length} persone configurate.
         `;
 
         document.getElementById('results-card').style.display = 'block';
         salvaImpostazioniGenerali();
     }
 
-    // Algoritmo matematico per calcolare l'orario di uscita comune dei lavoratori non-fixed
     function eseguiCalcoloUscita(oreUomoTotali, pausaFrazioneOre, baseTime) {
-        // Separiamo i lavoratori fissi (che escono prima) da quelli standard
         let oreUomoLavorateDaFissi = 0;
-        
         const standardWorkers = [];
         
         operatori.forEach(op => {
             const entryDec = timeToDecimal(op.oraEntrata);
             const opPausa = op.faPausa ? pausaFrazioneOre : 0;
             
-            // Convertiamo gli orari in offset lineari rispetto a "baseTime" per gestire la mezzanotte
             const entryOffset = (entryDec - baseTime + 24) % 24;
 
             if (op.escePrima) {
                 const exitDec = timeToDecimal(op.oraUscita);
                 const exitOffset = (exitDec - baseTime + 24) % 24;
                 
-                // Ore totali di presenza di questo lavoratore fisso
                 let presenza = exitOffset - entryOffset;
                 if (presenza < 0) presenza += 24;
                 
-                // Sottraiamo la pausa se applicabile (ma non scendiamo sotto zero)
                 const lavoroNetto = Math.max(0, presenza - opPausa);
                 oreUomoLavorateDaFissi += lavoroNetto;
             } else {
@@ -763,30 +760,20 @@
         const N = standardWorkers.length;
 
         if (N === 0) {
-            // Se tutti sono fissi, l'orario di uscita massimo non si applica, mostriamo "Fissi"
             return "N/D (Tutti Fissi)";
         }
 
-        // Calcolo dell'offset di uscita comune per i lavoratori standard
-        // Somma_su_standard(t_offset - entryOffset_j - pausa_j) = oreUomoRimanenti
-        // N * t_offset - Somma(entryOffset_j + pausa_j) = oreUomoRimanenti
-        // t_offset = (oreUomoRimanenti + Somma(entryOffset_j + pausa_j)) / N
-        
         let sumOffsetsAndBreaks = 0;
         standardWorkers.forEach(sw => {
             sumOffsetsAndBreaks += (sw.entryOffset + sw.pausa);
         });
 
         const exitOffsetComune = (oreUomoRimanenti + sumOffsetsAndBreaks) / N;
-
-        // Convertiamo l'offset in orario assoluto
         let exitDecComune = (baseTime + exitOffsetComune) % 24;
 
-        // Conversione in Ore e Minuti
         const ore = Math.floor(exitDecComune);
         const minuti = Math.round((exitDecComune - ore) * 60);
 
-        // Formattazione
         const oreStr = ore.toString().padStart(2, '0');
         const minutiStr = (minuti === 60 ? 0 : minuti).toString().padStart(2, '0');
         const oreFinali = (minuti === 60 ? (ore + 1) % 24 : ore).toString().padStart(2, '0');
@@ -794,47 +781,42 @@
         return `${oreFinali}:${minutiStr}`;
     }
 
-    // SALVATAGGIO DEI DATI IN LOCALSTORAGE
     function salvaImpostazioniGenerali() {
-        const colli = document.getElementById('colli').value;
-        const scarto = document.getElementById('scarto').value;
-        const giorno = document.getElementById('giorno').value;
-        const pausa = document.getElementById('pausa').value;
-        const persone = document.getElementById('persone').value;
-
-        localStorage.setItem('rif_colli', colli);
-        localStorage.setItem('rif_scarto', scarto);
-        localStorage.setItem('rif_giorno', giorno);
-        localStorage.setItem('rif_pausa', pausa);
-        localStorage.setItem('rif_persone', persone);
+        localStorage.setItem('rif_colli_sala', document.getElementById('colli-sala').value);
+        localStorage.setItem('rif_colli_freschi', document.getElementById('colli-freschi').value);
+        localStorage.setItem('rif_colli_gelo', document.getElementById('colli-gelo').value);
+        
+        localStorage.setItem('rif_scarto', document.getElementById('scarto').value);
+        localStorage.setItem('rif_giorno', document.getElementById('giorno').value);
+        localStorage.setItem('rif_pausa', document.getElementById('pausa').value);
+        localStorage.setItem('rif_persone', document.getElementById('persone').value);
         localStorage.setItem('rif_operatori_json', JSON.stringify(operatori));
     }
 
     function caricaImpostazioniSalvate() {
-        if (localStorage.getItem('rif_colli') !== null) {
-            document.getElementById('colli').value = localStorage.getItem('rif_colli');
-        }
-        if (localStorage.getItem('rif_scarto') !== null) {
-            document.getElementById('scarto').value = localStorage.getItem('rif_scarto');
-        }
+        if (localStorage.getItem('rif_colli_sala') !== null) document.getElementById('colli-sala').value = localStorage.getItem('rif_colli_sala');
+        if (localStorage.getItem('rif_colli_freschi') !== null) document.getElementById('colli-freschi').value = localStorage.getItem('rif_colli_freschi');
+        if (localStorage.getItem('rif_colli_gelo') !== null) document.getElementById('colli-gelo').value = localStorage.getItem('rif_colli_gelo');
+        
+        if (localStorage.getItem('rif_scarto') !== null) document.getElementById('scarto').value = localStorage.getItem('rif_scarto');
+        if (localStorage.getItem('rif_pausa') !== null) document.getElementById('pausa').value = localStorage.getItem('rif_pausa');
+        if (localStorage.getItem('rif_persone') !== null) document.getElementById('persone').value = localStorage.getItem('rif_persone');
+        
         if (localStorage.getItem('rif_giorno') !== null) {
             document.getElementById('giorno').value = localStorage.getItem('rif_giorno');
+            if (localStorage.getItem('rif_giorno') === 'festivo') {
+                document.getElementById('auto-day-badge').style.display = 'none';
+            }
         }
-        if (localStorage.getItem('rif_pausa') !== null) {
-            document.getElementById('pausa').value = localStorage.getItem('rif_pausa');
-        }
-        if (localStorage.getItem('rif_persone') !== null) {
-            document.getElementById('persone').value = localStorage.getItem('rif_persone');
-        }
+        
         if (localStorage.getItem('rif_operatori_json') !== null) {
             try {
                 operatori = JSON.parse(localStorage.getItem('rif_operatori_json'));
             } catch (e) {
-                console.error("Errore nel parse degli operatori salvati, verranno resettati.", e);
+                console.error("Errore nel parse degli operatori salvati.", e);
             }
         }
     }
 </script>
-
 </body>
 </html>
