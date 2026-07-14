@@ -333,8 +333,40 @@
             background-color: rgba(255, 255, 255, 0.02);
         }
 
-        .highlight-row {
-            background-color: rgba(59, 130, 246, 0.08) !important;
+        /* Nuovi Stili per le righe dei risultati (Colori Vibrant e Distinguibili) */
+        .row-green {
+            background-color: rgba(74, 222, 128, 0.2) !important;
+        }
+        .row-green td:first-child {
+            border-left: 4px solid #4ade80; /* Verde chiaro acceso */
+        }
+
+        .row-yellow {
+            background-color: rgba(250, 204, 21, 0.2) !important;
+        }
+        .row-yellow td:first-child {
+            border-left: 4px solid #facc15; /* Giallo acceso */
+        }
+
+        .row-orange {
+            background-color: rgba(249, 115, 22, 0.2) !important;
+        }
+        .row-orange td:first-child {
+            border-left: 4px solid #f97316; /* Arancione */
+        }
+
+        .row-red {
+            background-color: rgba(239, 68, 68, 0.2) !important;
+        }
+        .row-red td:first-child {
+            border-left: 4px solid #ef4444; /* Rosso vibrante */
+        }
+
+        .row-purple {
+            background-color: rgba(168, 85, 247, 0.2) !important;
+        }
+        .row-purple td:first-child {
+            border-left: 4px solid #a855f7; /* Viola */
         }
 
         .text-time-early {
@@ -350,6 +382,7 @@
         .text-media {
             font-weight: bold;
             font-size: 1rem;
+            color: #ffffff; /* Rende la media più leggibile sui colori */
         }
 
         /* Nuova sezione "Saltate la pausa" */
@@ -407,6 +440,7 @@
 <div class="container">
     <header>
         <h1>A che ora dobbiamo uscire oggi?</h1>
+        <p>Calcolatore turni personalizzabile per supermarket</p>
     </header>
 
     <!-- CARD CONFIGURATION -->
@@ -560,6 +594,7 @@
         }
     }
 
+    // Toggle dell'accordion dei parametri/operatori
     function toggleAccordion(id, btn) {
         const content = document.getElementById(id);
         const arrow = btn.querySelector('.accordion-arrow');
@@ -750,7 +785,8 @@
             `;
         }
 
-        const medie = [44, 45, 46, 47, 48, 49, 50, 51];
+        // Medie organizzate in ORDINE DISCENDENTE da 51 a 44
+        const medie = [51, 50, 49, 48, 47, 46, 45, 44];
         const tbody = document.getElementById('results-tbody');
         tbody.innerHTML = '';
 
@@ -761,8 +797,18 @@
             const uscitaConPausa = eseguiCalcoloUscita(oreUomoTotaliRichieste, defaultPausaMinuti / 60, orarioMinimoIngresso);
 
             const tr = document.createElement('tr');
-            if (media === 50 || media === 51) {
-                tr.className = 'highlight-row';
+            
+            // Applichiamo le classi colore con i nuovi colori vivaci
+            if (media === 51) {
+                tr.className = 'row-green';       // Verde chiaro acceso
+            } else if (media === 50) {
+                tr.className = 'row-yellow';      // Giallo acceso
+            } else if (media === 49 || media === 48) {
+                tr.className = 'row-orange';      // Arancione
+            } else if (media === 47 || media === 46) {
+                tr.className = 'row-red';         // Rosso
+            } else if (media <= 45) {
+                tr.className = 'row-purple';      // Viola
             }
             
             if (saltaPausa === 'si') {
@@ -772,7 +818,6 @@
                     <td class="text-time-max">${uscitaConPausa}</td>
                 `;
             } else {
-                // Se NON saltano la pausa, c'è solo un'unica colonna "USCITA STIMATA" che rappresenta l'orario effettivo di uscita comprensivo di pausa
                 tr.innerHTML = `
                     <td class="text-media">${media}</td>
                     <td class="text-time-max">${uscitaConPausa}</td>
