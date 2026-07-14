@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calcolatore Uscita Rifornimento</title>
+    <style>
+        :root {
+            --bg: #f4f7f6;
+            --primary: #2c3e50;
+            --accent: #3498db;
+            --card-bg: #ffffff;
+            --text: #333333;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .container {
+            width: 100%;
+            max-width: 400px;
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        h2 {
+            text-align: center;
+            color: var(--primary);
+            margin-top: 0;
+        }
+        .input-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 16px;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        button:hover {
+            background-color: #2980b9;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        th, td {
+            padding: 10px;
+            text-align: center;
+            border-bottom: 1px solid #eee;
+        }
+        th {
+            background-color: var(--primary);
+            color: white;
+        }
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        .results-container {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Turno Rifornimento</h2>
+    
+    <div class="input-group">
+        <label for="colli">Colli Totali</label>
+        <input type="number" id="colli" placeholder="Es. 1388">
+    </div>
+
+    <div class="input-group">
+        <label for="scarto">Scarto Avanzi (%)</label>
+        <input type="number" id="scarto" value="7" placeholder="Es. 7">
+    </div>
+
+    <div class="input-group">
+        <label for="persone">Numero Persone</label>
+        <input type="number" id="persone" value="6" min="1">
+    </div>
+
+    <div class="input-group">
+        <label for="giorno">Giorno della settimana</label>
+        <select id="giorno">
+            <option value="feriale">Lunedì - Sabato (inizio 20:30/20:45)</option>
+            <option value="festivo">Domenica (inizio 19:30/19:45)</option>
+        </select>
+    </div>
+
+    <button onclick="calcolaUscita()">Calcola Orari</button>
+
+    <div class="results-container" id="results">
+        <table>
+            <thead>
+                <tr>
+                    <th>Media</th>
+                    <th>Orario di Uscita</th>
+                </tr>
+            </thead>
+            <tbody id="table-body">
+                </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    function calcolaUscita() {
+        const colli = parseFloat(document.getElementById('colli').value);
+        const scarto = parseFloat(document.getElementById('scarto').value);
+        const persone = parseFloat(document.getElementById('persone').value);
+        const giorno = document.getElementById('giorno').value;
+
+        if (isNaN(colli) || colli <= 0 || isNaN(persone) || persone <= 0) {
+            alert("Inserisci valori validi per colli e persone.");
+            return;
+        }
+
+        // Calcolo colli effettivi (togliendo la percentuale di avanzi)
+        const colliNetti = colli * (1 - (scarto / 100));
+
+        // Impostazione orario di partenza in formato decimale (es. 20:30 = 20.5)
+        let orarioBaseDecimale = (giorno === 'feriale') ? 20.5 : 19.5;
+
+        // Calcolo dei lavoratori (primi 2 entrano all'orario base, i restanti 15 min dopo)
+        const lavoratoriAnticipati = Math.min(2, persone);
+        const lavoratoriRitardati = persone - lavoratoriAnticipati;
+
+        const medie = [44, 45, 46, 47, 48, 49, 50, 51];
+        const tableBody = document.getElementById('table-body');
+        tableBody.innerHTML = '';
+
+        medie.forEach(media => {
+            // Ore totali di lavoro (ore-uomo) necessarie
+            const oreUomoTotali = colliNetti / media;
+
+            // Calcolo del tempo 't' trascorso dall'ingresso dei primi due
+            // Formula: t = (Ore Totali + 0.25 * Lavoratori in ritardo) / Totale Persone
+            const tempoTrascorso = (oreUomoTotali + (0.25 * lavoratoriRitardati)) / persone;
+
+            // Calcolo orario di uscita decimale
+            let orarioUscitaDecimale = orarioBaseDecimale + tempoTrascorso;
+
+            // Gestione del passaggio oltre la mezzanotte
+            if (orarioUscitaDecimale >= 24) {
+                orarioUscitaDecimale -= 24;
+            }
+
+            // Conversione in Ore e Minuti
+            const ore = Math.floor(orarioUscitaDecimale);
+            const minuti = Math.round((orarioUscitaDecimale - ore) * 60);
+
+            // Formattazione per la stampa (aggiunge lo zero iniziale se necessario)
+            const oreStr = ore.toString().padStart(2, '0');
+            const minutiStr = minuti.toString().padStart(2, '0');
+
+            // Inserimento riga nella tabella
+            const tr = document.createElement('tr');
+            tr.innerHTML = `<td>${media}</td><td><strong>${oreStr}:${minutiStr}</strong></td>`;
+            tableBody.appendChild(tr);
+        });
+
+        document.getElementById('results').style.display = 'block';
+    }
+</script>
+
+</body>
+</html>
