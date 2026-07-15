@@ -64,6 +64,7 @@
             border-radius: 16px;
             padding: 20px;
             box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3), 0 4px 6px -4px rgba(0, 0, 0, 0.3);
+            position: relative;
         }
 
         .card-title {
@@ -287,12 +288,51 @@
             justify-content: space-between;
             align-items: center;
             margin-bottom: 12px;
+            flex-wrap: wrap;
+            gap: 10px;
         }
 
         .results-header h3 {
             margin: 0;
             font-size: 1.2rem;
             font-weight: 700;
+        }
+
+        .actual-time-box {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .actual-time-box label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            margin: 0;
+        }
+
+        .actual-time-box input {
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: var(--text-main);
+            padding: 4px;
+            border-radius: 4px;
+            font-size: 1rem;
+            font-weight: bold;
+            width: auto;
+            text-align: center;
+        }
+        
+        .actual-time-box input:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: none;
         }
 
         .info-summary {
@@ -327,6 +367,7 @@
             padding: 12px 8px;
             text-align: center;
             border-bottom: 1px solid var(--border-color);
+            position: relative;
         }
 
         tr:last-child td {
@@ -337,60 +378,58 @@
             background-color: rgba(255, 255, 255, 0.02);
         }
 
-        /* Stili per le righe dei risultati (Colori Vibrant e Distinguibili) */
-        .row-green {
-            background-color: rgba(74, 222, 128, 0.2) !important;
-        }
-        .row-green td:first-child {
-            border-left: 4px solid #4ade80; /* Verde chiaro acceso */
+        .row-green { background-color: rgba(74, 222, 128, 0.2) !important; }
+        .row-green td:first-child { border-left: 4px solid #4ade80; }
+
+        .row-yellow { background-color: rgba(250, 204, 21, 0.2) !important; }
+        .row-yellow td:first-child { border-left: 4px solid #facc15; }
+
+        .row-orange { background-color: rgba(249, 115, 22, 0.2) !important; }
+        .row-orange td:first-child { border-left: 4px solid #f97316; }
+
+        .row-red { background-color: rgba(239, 68, 68, 0.2) !important; }
+        .row-red td:first-child { border-left: 4px solid #ef4444; }
+
+        .row-purple { background-color: rgba(168, 85, 247, 0.2) !important; }
+        .row-purple td:first-child { border-left: 4px solid #a855f7; }
+
+        .text-time-early { color: #38bdf8; font-weight: 700; }
+        .text-time-max { color: #fbbf24; font-weight: 700; }
+        .text-media { font-weight: bold; font-size: 1rem; color: #ffffff; }
+
+        @keyframes shine-gold {
+            0% { box-shadow: 0 0 5px #fbbf24, inset 0 0 5px #fbbf24; border-color: #fbbf24; }
+            50% { box-shadow: 0 0 20px #fbbf24, inset 0 0 10px #fbbf24; border-color: #fff; }
+            100% { box-shadow: 0 0 5px #fbbf24, inset 0 0 5px #fbbf24; border-color: #fbbf24; }
         }
 
-        .row-yellow {
-            background-color: rgba(250, 204, 21, 0.2) !important;
-        }
-        .row-yellow td:first-child {
-            border-left: 4px solid #facc15; /* Giallo acceso */
-        }
-
-        .row-orange {
-            background-color: rgba(249, 115, 22, 0.2) !important;
-        }
-        .row-orange td:first-child {
-            border-left: 4px solid #f97316; /* Arancione */
+        @keyframes shine-blue {
+            0% { box-shadow: 0 0 5px #38bdf8, inset 0 0 5px #38bdf8; border-color: #38bdf8; }
+            50% { box-shadow: 0 0 20px #38bdf8, inset 0 0 10px #38bdf8; border-color: #fff; }
+            100% { box-shadow: 0 0 5px #38bdf8, inset 0 0 5px #38bdf8; border-color: #38bdf8; }
         }
 
-        .row-red {
-            background-color: rgba(239, 68, 68, 0.2) !important;
-        }
-        .row-red td:first-child {
-            border-left: 4px solid #ef4444; /* Rosso vibrante */
-        }
-
-        .row-purple {
-            background-color: rgba(168, 85, 247, 0.2) !important;
-        }
-        .row-purple td:first-child {
-            border-left: 4px solid #a855f7; /* Viola */
+        .target-box-gold {
+            position: absolute;
+            top: 2px; left: 2px; right: 2px; bottom: 2px;
+            border: 2px solid #fbbf24;
+            border-radius: 6px;
+            pointer-events: none;
+            animation: shine-gold 1.5s infinite;
+            z-index: 10;
         }
 
-        .text-time-early {
-            color: #fbbf24;
-            font-weight: 700;
+        .target-box-blue {
+            position: absolute;
+            top: 2px; left: 2px; right: 2px; bottom: 2px;
+            border: 2px solid #38bdf8;
+            border-radius: 6px;
+            pointer-events: none;
+            animation: shine-blue 1.5s infinite;
+            z-index: 10;
         }
 
-        .text-time-max {
-            color: #38bdf8;
-            font-weight: 700;
-        }
-
-        .text-media {
-            font-weight: bold;
-            font-size: 1rem;
-            color: #ffffff;
-        }
-
-        /* Nuova sezione "Saltate la pausa" */
-        .box-saltate-pausa {
+        .box-fate-pausa {
             background: rgba(255, 255, 255, 0.03);
             border: 1px solid var(--border-color);
             border-radius: 12px;
@@ -402,19 +441,18 @@
             gap: 12px;
         }
 
-        .box-saltate-pausa label {
+        .box-fate-pausa label {
             margin-bottom: 0;
             font-size: 0.95rem;
             color: var(--text-main);
         }
 
-        .box-saltate-pausa select {
+        .box-fate-pausa select {
             max-width: 100px;
             padding: 6px 10px;
             font-size: 0.95rem;
         }
 
-        /* Stile Toggle Buttons (Orario) */
         .btn-group-toggle {
             display: flex;
             gap: 8px;
@@ -450,22 +488,11 @@
         }
 
         @media (max-width: 480px) {
-            .grid-2 {
-                grid-template-columns: 1fr;
-            }
-            .grid-3 {
-                grid-template-columns: 1fr;
-                gap: 8px;
-            }
-            .input-group.full-width {
-                grid-column: span 1;
-            }
-            .worker-controls {
-                grid-template-columns: 1fr;
-            }
-            .btn-group-toggle {
-                flex-direction: column;
-            }
+            .grid-2 { grid-template-columns: 1fr; }
+            .grid-3 { grid-template-columns: 1fr; gap: 8px; }
+            .input-group.full-width { grid-column: span 1; }
+            .worker-controls { grid-template-columns: 1fr; }
+            .btn-group-toggle { flex-direction: column; }
         }
     </style>
 </head>
@@ -521,8 +548,12 @@
                 Se si lascia 0, viene stimato un <span id="text-scarto-val" style="font-weight:bold; color:var(--text-main);">10</span>% di resi
             </div>
 
+            <div class="card-title" style="margin-top: 20px; font-size: 0.95rem;">
+                <span>👥</span> Personale
+            </div>
+
             <!-- GRID FOR SQUAD SIZE AND EARLY ENTRANTS -->
-            <div class="grid-2" style="margin-top: 15px;">
+            <div class="grid-2" style="margin-bottom: 4px;">
                 <div class="input-group" style="margin-bottom: 0;">
                     <label for="persone">Numero persone in squadra</label>
                     <input type="number" id="persone" value="6" min="1" max="30" onchange="aggiornaNumeroSquadra()">
@@ -565,29 +596,35 @@
                 </div>
             </div>
 
-            <!-- RIQUADRO "SALTATE LA PAUSA?" -->
-            <div class="box-saltate-pausa">
-                <label for="salta-pausa"><strong>Saltate la pausa?</strong></label>
-                <select id="salta-pausa" onchange="gestisciSaltaPausa()">
-                    <option value="no">No</option>
+            <!-- RIQUADRO "FATE LA PAUSA?" -->
+            <div class="box-fate-pausa">
+                <label for="fate-pausa"><strong>Fate la pausa?</strong></label>
+                <select id="fate-pausa" onchange="gestisciFatePausa()">
                     <option value="si">Sì</option>
+                    <option value="no">No</option>
                 </select>
             </div>
 
             <!-- ACCORDION PER PARAMETRI EXTRA -->
             <button class="accordion-btn" onclick="toggleAccordion('extra-params', this)" style="margin-top: 10px; background: #1e293b; border: 1px dashed var(--border-color);">
-                <span>⚙️ Parametri Extra (Pausa e Scarto)</span>
+                <span>⚙️ Parametri Extra (Pausa, Scarto e Capozona)</span>
                 <span class="accordion-arrow">▼</span>
             </button>
             <div class="accordion-content" id="extra-params">
-                <div class="grid-2" style="margin-top: 8px; margin-bottom: 8px;">
-                    <div class="input-group" style="margin-bottom: 0;">
-                        <label for="scarto">Scarto Avanzi (%)</label>
-                        <input type="number" id="scarto" value="10" min="0" max="100">
+                <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 8px; margin-bottom: 8px;">
+                    <div class="grid-2">
+                        <div class="input-group" style="margin-bottom: 0;">
+                            <label for="scarto">Scarto Avanzi (%)</label>
+                            <input type="number" id="scarto" value="10" min="0" max="100">
+                        </div>
+                        <div class="input-group" style="margin-bottom: 0;">
+                            <label for="pausa">Minuti di Pausa</label>
+                            <input type="number" id="pausa" value="30" min="0" max="180">
+                        </div>
                     </div>
                     <div class="input-group" style="margin-bottom: 0;">
-                        <label for="pausa">Minuti di Pausa</label>
-                        <input type="number" id="pausa" value="30" min="0" max="180">
+                        <label for="capozona">Minuti di lavoro Capozona</label>
+                        <input type="number" id="capozona" value="90" min="0" max="480" oninput="salvaImpostazioniGenerali()">
                     </div>
                 </div>
             </div>
@@ -603,6 +640,10 @@
         <div class="card">
             <div class="results-header">
                 <h3>📈 Orari di Uscita Stimati</h3>
+                <div class="actual-time-box">
+                    <label for="orario-effettivo">Orario uscita effettivo</label>
+                    <input type="time" id="orario-effettivo" onchange="calcolaTutto()">
+                </div>
             </div>
 
             <div class="info-summary" id="calc-summary">
@@ -634,14 +675,13 @@
 <script>
     let operatori = [];
     let currentOrarioBase = '20:30';
+    let currentDatiCalcolo = []; 
 
     window.onload = function() {
         caricaImpostazioniSalvate();
         rilevaGiornoAutomatico();
         aggiornaNumeroSquadra(true);
-        calcolaTutto();
 
-        // Listener per aggiornare il testo % dinamicamente
         document.getElementById('scarto').addEventListener('input', function() {
             document.getElementById('text-scarto-val').innerText = this.value || 0;
             salvaImpostazioniGenerali();
@@ -650,25 +690,37 @@
 
     function rilevaGiornoAutomatico() {
         try {
+            const now = new Date();
+            const hour = now.getHours();
+            let refDate = now;
+            let prefix = "Oggi è";
+
+            if (hour >= 0 && hour < 7) {
+                refDate = new Date(now);
+                refDate.setDate(now.getDate() - 1);
+                prefix = "Ieri era";
+            }
+
             const opzioni = { timeZone: 'Europe/Rome', weekday: 'long' };
-            const oggiInItalia = new Date().toLocaleDateString('it-IT', opzioni).toLowerCase();
+            const giornoInItalia = refDate.toLocaleDateString('it-IT', opzioni).toLowerCase();
             const badge = document.getElementById('auto-day-badge');
             
-            if (oggiInItalia.includes('domenica')) {
-                badge.innerText = `Oggi è Domenica`;
+            let nomeGiorno = "";
+            if (giornoInItalia.includes('domenica')) {
+                nomeGiorno = 'Domenica';
                 setOrarioBaseUI('19:30');
             } else {
                 const giorniSettimana = {
                     'lunedì': 'Lunedì', 'martedì': 'Martedì', 'mercoledì': 'Mercoledì',
                     'giovedì': 'Giovedì', 'venerdì': 'Venerdì', 'sabato': 'Sabato'
                 };
-                let nomeGiorno = oggiInItalia.charAt(0).toUpperCase() + oggiInItalia.slice(1);
+                nomeGiorno = giornoInItalia.charAt(0).toUpperCase() + giornoInItalia.slice(1);
                 for (let g in giorniSettimana) {
-                    if (oggiInItalia.includes(g)) nomeGiorno = giorniSettimana[g];
+                    if (giornoInItalia.includes(g)) nomeGiorno = giorniSettimana[g];
                 }
-                badge.innerText = `Oggi è ${nomeGiorno}`;
                 setOrarioBaseUI('20:30');
             }
+            badge.innerText = `${prefix} ${nomeGiorno}`;
         } catch (e) {
             console.error("Errore nel rilevamento della timezone italiana:", e);
             document.getElementById('auto-day-badge').style.display = 'none';
@@ -687,17 +739,15 @@
     }
 
     function setOrarioBase(valore) {
-        document.getElementById('auto-day-badge').style.display = 'none'; // Nasconde info automatica se premuto a mano
         setOrarioBaseUI(valore);
         
         const customizer = document.getElementById('workers-customizer');
         if (valore === 'custom') {
             customizer.classList.add('open');
-            // Manteniamo gli orari correnti, la persona personalizza da qua
         } else {
             customizer.classList.remove('open');
             ripristinaOrariDefaultSquadra();
-            calcolaTutto(); // Ricalcola silenziosamente in background
+            if(document.getElementById('view-results').style.display === 'flex') calcolaTutto(); 
         }
     }
 
@@ -712,18 +762,17 @@
         }
     }
 
-    function gestisciSaltaPausa() {
+    function gestisciFatePausa() {
         salvaImpostazioniGenerali();
-        calcolaTutto();
+        if(document.getElementById('view-results').style.display === 'flex') calcolaTutto();
     }
 
     function gestisciCambioAnticipati() {
         salvaImpostazioniGenerali();
-        // Se non siamo in custom, ripristiniamo le fasce orarie in base al nuovo numero di anticipati
         if (currentOrarioBase !== 'custom') {
             ripristinaOrariDefaultSquadra();
         }
-        calcolaTutto();
+        if(document.getElementById('view-results').style.display === 'flex') calcolaTutto();
     }
 
     function aggiornaNumeroSquadra(isFirstLoad = false) {
@@ -753,7 +802,7 @@
                 } else if (currentOrarioBase === '00:00') {
                     oraDefault = "00:00";
                 } else if (currentOrarioBase === 'custom') {
-                    oraDefault = "20:30"; // Fallback morbido se aggiungi persone mentre sei in custom
+                    oraDefault = "20:30";
                 }
                 
                 nuoviOperatori.push({
@@ -770,7 +819,7 @@
         operatori = nuoviOperatori;
         renderOperatori();
         salvaImpostazioniGenerali();
-        if(!isFirstLoad) calcolaTutto();
+        if(!isFirstLoad && document.getElementById('view-results').style.display === 'flex') calcolaTutto();
     }
 
     function ripristinaOrariDefaultSquadra() {
@@ -786,7 +835,6 @@
                 op.oraEntrata = "00:00";
                 op.nome = `Operatore ${i + 1}`;
             }
-            // in 'custom' non modifichiamo nulla
             op.escePrima = false;
         });
         renderOperatori();
@@ -859,28 +907,33 @@
         return h + (m / 60);
     }
 
-    // --- NUOVA LOGICA DI VISUALIZZAZIONE "CLEAN" (APP-LIKE) ---
+    function compareTimes(time1, time2) {
+        let dec1 = timeToDecimal(time1);
+        let dec2 = timeToDecimal(time2);
+        
+        if (dec1 < 12) dec1 += 24;
+        if (dec2 < 12) dec2 += 24;
+
+        return dec1 - dec2;
+    }
+
     function mostraRisultati() {
-        // Ricalcola tutto basandosi sui valori inseriti ora
+        document.getElementById('orario-effettivo').value = '';
+
         calcolaTutto();
         
-        // Effettua la transizione di vista
         document.getElementById('view-inputs').style.display = 'none';
         document.getElementById('view-results').style.display = 'flex';
         
-        // Torna in cima alla pagina per mostrare i risultati dall'inizio
         window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function tornaAiDati() {
-        // Torna indietro ai dati
         document.getElementById('view-results').style.display = 'none';
         document.getElementById('view-inputs').style.display = 'flex';
         
-        // Torna in cima alla pagina
         window.scrollTo({ top: 0, behavior: 'smooth' });
     }
-    // ------------------------------------------------------------
 
     function calcolaTutto() {
         const colliSala = parseFloat(document.getElementById('colli-sala').value) || 0;
@@ -895,7 +948,12 @@
 
         const scarto = parseFloat(document.getElementById('scarto').value) || 0;
         const defaultPausaMinuti = parseFloat(document.getElementById('pausa').value) || 0;
-        const saltaPausa = document.getElementById('salta-pausa').value;
+        const fatePausa = document.getElementById('fate-pausa').value;
+        const orarioEffettivo = document.getElementById('orario-effettivo').value;
+        
+        // BUG FIX: Sottraiamo le ore del capozona dal totale a disposizione della squadra!
+        const minutiCapozona = parseFloat(document.getElementById('capozona').value) || 0;
+        const oreCapozonaNonProduttive = minutiCapozona / 60;
 
         if (colli <= 0) {
             return;
@@ -924,7 +982,7 @@
         });
 
         const thead = document.getElementById('results-thead');
-        if (saltaPausa === 'si') {
+        if (fatePausa === 'no') {
             thead.innerHTML = `
                 <tr>
                     <th>Media</th>
@@ -944,12 +1002,22 @@
         const medie = [51, 50, 49, 48, 47, 46, 45, 44];
         const tbody = document.getElementById('results-tbody');
         tbody.innerHTML = '';
+        currentDatiCalcolo = []; 
 
         medie.forEach(media => {
-            const oreUomoTotaliRichieste = colliNetti / media;
+            // Sottraiamo le ore del capozona. Il budget ore squadra diminuisce, 
+            // quindi si deve uscire prima per raggiungere la stessa media.
+            let oreUomoTotaliRichieste = (colliNetti / media) - oreCapozonaNonProduttive;
+            oreUomoTotaliRichieste = Math.max(0, oreUomoTotaliRichieste); // evito orari negativi
 
             const uscitaSenzaPausa = eseguiCalcoloUscita(oreUomoTotaliRichieste, 0, orarioMinimoIngresso);
             const uscitaConPausa = eseguiCalcoloUscita(oreUomoTotaliRichieste, defaultPausaMinuti / 60, orarioMinimoIngresso);
+
+            currentDatiCalcolo.push({
+                media: media,
+                uscitaSenzaPausa: uscitaSenzaPausa,
+                uscitaConPausa: uscitaConPausa
+            });
 
             const tr = document.createElement('tr');
             
@@ -965,30 +1033,73 @@
                 tr.className = 'row-purple';
             }
             
-            if (saltaPausa === 'si') {
+            if (fatePausa === 'no') {
                 tr.innerHTML = `
                     <td class="text-media">${media}</td>
-                    <td class="text-time-early">${uscitaSenzaPausa}</td>
-                    <td class="text-time-max">${uscitaConPausa}</td>
+                    <td class="text-time-early" id="cell-early-${media}">${uscitaSenzaPausa}</td>
+                    <td class="text-time-max" id="cell-max-${media}">${uscitaConPausa}</td>
                 `;
             } else {
                 tr.innerHTML = `
                     <td class="text-media">${media}</td>
-                    <td class="text-time-max">${uscitaConPausa}</td>
+                    <td class="text-time-max" id="cell-max-${media}">${uscitaConPausa}</td>
                 `;
             }
             tbody.appendChild(tr);
         });
 
+        if (orarioEffettivo) {
+            valutaOrarioEffettivo(orarioEffettivo, fatePausa);
+        }
+
         const summaryDiv = document.getElementById('calc-summary');
         summaryDiv.innerHTML = `
             <strong>Totale Colli:</strong> ${colli} (Sala: ${colliSala}, Freschi: ${colliFreschi}, Gelo: ${colliGelo})<br>
-            <strong>Colli Netti da caricare:</strong> ${Math.round(colliNetti)} 
-            <small>${avanziStimatiStr}</small><br>
-            <strong>Squadra:</strong> ${operatori.length} persone configurate.
+            <strong>Colli Netti da caricare:</strong> ${Math.round(colliNetti)} <small>${avanziStimatiStr}</small><br>
+            <strong>Squadra:</strong> ${operatori.length} persone configurate.<br>
+            <strong>Lavoro Capozona:</strong> ${minutiCapozona} min sottratti dal tempo a disposizione.
         `;
 
         salvaImpostazioniGenerali();
+    }
+
+    function valutaOrarioEffettivo(orarioEffettivo, fatePausa) {
+        if (!currentDatiCalcolo || currentDatiCalcolo.length === 0) return;
+
+        let bestMediaEarly = null;
+        let bestMediaMax = null;
+
+        for (let i = 0; i < currentDatiCalcolo.length; i++) {
+            let d = currentDatiCalcolo[i];
+            
+            if (bestMediaMax === null && compareTimes(orarioEffettivo, d.uscitaConPausa) <= 0) {
+                bestMediaMax = d.media;
+            }
+
+            if (fatePausa === 'no' && bestMediaEarly === null && compareTimes(orarioEffettivo, d.uscitaSenzaPausa) <= 0) {
+                bestMediaEarly = d.media;
+            }
+        }
+
+        if (bestMediaMax !== null) {
+            let cell = document.getElementById(`cell-max-${bestMediaMax}`);
+            if (cell) {
+                cell.style.position = 'relative';
+                let box = document.createElement('div');
+                box.className = 'target-box-gold';
+                cell.appendChild(box);
+            }
+        }
+
+        if (fatePausa === 'no' && bestMediaEarly !== null) {
+            let cell = document.getElementById(`cell-early-${bestMediaEarly}`);
+            if (cell) {
+                cell.style.position = 'relative';
+                let box = document.createElement('div');
+                box.className = 'target-box-blue';
+                cell.appendChild(box);
+            }
+        }
     }
 
     function eseguiCalcoloUscita(oreUomoTotali, pausaFrazioneOre, baseTime) {
@@ -1055,7 +1166,8 @@
         localStorage.setItem('rif_pausa', document.getElementById('pausa').value);
         localStorage.setItem('rif_persone', document.getElementById('persone').value);
         localStorage.setItem('rif_anticipati', document.getElementById('anticipati').value);
-        localStorage.setItem('rif_salta_pausa', document.getElementById('salta-pausa').value);
+        localStorage.setItem('rif_fate_pausa', document.getElementById('fate-pausa').value);
+        localStorage.setItem('rif_capozona', document.getElementById('capozona').value);
     }
 
     function caricaImpostazioniSalvate() {
@@ -1065,7 +1177,6 @@
             document.getElementById('scarto').value = '10'; // Default
         }
         
-        // Sync text 
         document.getElementById('text-scarto-val').innerText = document.getElementById('scarto').value;
 
         if (localStorage.getItem('rif_pausa') !== null) {
@@ -1082,10 +1193,16 @@
             document.getElementById('anticipati').value = '2'; // Default
         }
         
-        if (localStorage.getItem('rif_salta_pausa') !== null) {
-            document.getElementById('salta-pausa').value = localStorage.getItem('rif_salta_pausa');
+        if (localStorage.getItem('rif_fate_pausa') !== null) {
+            document.getElementById('fate-pausa').value = localStorage.getItem('rif_fate_pausa');
         } else {
-            document.getElementById('salta-pausa').value = 'no';
+            document.getElementById('fate-pausa').value = 'si'; // Default (Fanno la pausa)
+        }
+
+        if (localStorage.getItem('rif_capozona') !== null) {
+            document.getElementById('capozona').value = localStorage.getItem('rif_capozona');
+        } else {
+            document.getElementById('capozona').value = '90'; // Default
         }
     }
 </script>
