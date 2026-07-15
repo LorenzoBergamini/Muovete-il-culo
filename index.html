@@ -527,7 +527,7 @@
 <div class="container">
     <header>
         <h1>A che ora dobbiamo uscire oggi?</h1>
-	<p>Creato da vice nerd per capisquadra pigri</p>
+        <p>Creato da vice nerd per capisquadra pigri</p>
     </header>
 
     <!-- VIEW 1: INSERIMENTO DATI -->
@@ -578,6 +578,7 @@
                 <span>👥</span> Personale
             </div>
 
+            <!-- GRID FOR SQUAD SIZE AND EARLY ENTRANTS -->
             <div class="grid-2" style="margin-bottom: 4px;">
                 <div class="input-group" style="margin-bottom: 0;">
                     <label for="persone">Numero persone in squadra</label>
@@ -589,6 +590,7 @@
                 </div>
             </div>
 
+            <!-- ORARIO ENTRATA CON BOTTONI -->
             <div class="input-group" style="margin-top: 15px;">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
                     <label style="margin-bottom: 0;">Orario Entrata</label>
@@ -605,6 +607,7 @@
                 </div>
             </div>
 
+            <!-- CONTAINER CONFIGURAZIONE SQUADRA -->
             <div class="accordion-content" id="workers-customizer">
                 <div class="common-time-setter">
                     <label style="color: var(--text-main);">Imposta orario di ingresso comune:</label>
@@ -615,10 +618,11 @@
                 </div>
 
                 <div id="workers-list" style="display: flex; flex-direction: column; gap: 8px;">
-                    <!-- Righe operatori -->
+                    <!-- Righe operatori generate dinamicamente -->
                 </div>
             </div>
 
+            <!-- RIQUADRO "FATE LA PAUSA?" -->
             <div class="box-fate-pausa">
                 <label for="fate-pausa"><strong>Fate la pausa?</strong></label>
                 <select id="fate-pausa" onchange="gestisciFatePausa()">
@@ -627,6 +631,7 @@
                 </select>
             </div>
 
+            <!-- ACCORDION PER PARAMETRI EXTRA -->
             <button class="accordion-btn" onclick="toggleAccordion('extra-params', this)" style="margin-top: 10px; background: #1e293b; border: 1px dashed var(--border-color);">
                 <span>⚙️ Parametri Extra (Pausa, Scarto e Capozona)</span>
                 <span class="accordion-arrow">▼</span>
@@ -678,10 +683,10 @@
             <div style="overflow-x: auto;">
                 <table>
                     <thead id="results-thead">
-                        <!-- Intestazione -->
+                        <!-- Intestazione dinamica -->
                     </thead>
                     <tbody id="results-tbody">
-                        <!-- Risultati -->
+                        <!-- Risultati generati dinamicamente -->
                     </tbody>
                 </table>
             </div>
@@ -977,7 +982,7 @@
         document.getElementById('view-results').style.display = 'none';
         document.getElementById('view-inputs').style.display = 'flex';
         
-        // Pulisce l'URL in modo che il tasto ricarica funzioni senza link condiviso
+        // Pulisce l'URL (rimuovendo i parametri usati dall'approccio smart URL)
         const newUrl = window.location.protocol + "//" + window.location.host + window.location.pathname;
         window.history.replaceState({path: newUrl}, '', newUrl);
 
@@ -1005,7 +1010,7 @@
         const oreCapozonaNonProduttive = minutiCapozona / 60;
 
         if (colli <= 0) {
-            // Evita di svuotare se l'utente sta solo cancellando un attimo. Ma non mostrare niente di strano.
+            return;
         }
 
         let colliNetti = 0;
@@ -1254,63 +1259,117 @@
         }
     }
 
-    // --- FUNZIONI DI CONDIVISIONE TRAMITE URL ---
+    // --- FUNZIONI DI CONDIVISIONE TRAMITE URL PARAMETERS ("SMART WAY") ---
     function aggiornaURL() {
-        const data = {
-            cS: document.getElementById('colli-sala').value,
-            cF: document.getElementById('colli-freschi').value,
-            cG: document.getElementById('colli-gelo').value,
-            aS: document.getElementById('avanzi-sala').value,
-            aF: document.getElementById('avanzi-freschi').value,
-            aG: document.getElementById('avanzi-gelo').value,
-            sc: document.getElementById('scarto').value,
-            pa: document.getElementById('pausa').value,
-            pe: document.getElementById('persone').value,
-            ant: document.getElementById('anticipati').value,
-            cz: document.getElementById('capozona').value,
-            fp: document.getElementById('fate-pausa').value,
-            ob: currentOrarioBase,
-            eff: document.getElementById('orario-effettivo').value,
-            sd: document.getElementById('sede').value,
-            op: operatori
-        };
-        const str = JSON.stringify(data);
-        const encoded = btoa(encodeURIComponent(str));
-        const newUrl = window.location.protocol + "//" + window.location.host + window.location.pathname + '?d=' + encoded;
+        const params = new URLSearchParams();
+        
+        // Colli
+        const cS = document.getElementById('colli-sala').value;
+        const cF = document.getElementById('colli-freschi').value;
+        const cG = document.getElementById('colli-gelo').value;
+        if(cS) params.set('cS', cS);
+        if(cF) params.set('cF', cF);
+        if(cG) params.set('cG', cG);
+
+        // Avanzi
+        const aS = document.getElementById('avanzi-sala').value;
+        const aF = document.getElementById('avanzi-freschi').value;
+        const aG = document.getElementById('avanzi-gelo').value;
+        if(aS) params.set('aS', aS);
+        if(aF) params.set('aF', aF);
+        if(aG) params.set('aG', aG);
+
+        // Impostazioni base
+        params.set('sc', document.getElementById('scarto').value);
+        params.set('pa', document.getElementById('pausa').value);
+        params.set('pe', document.getElementById('persone').value);
+        params.set('ant', document.getElementById('anticipati').value);
+        params.set('cz', document.getElementById('capozona').value);
+        params.set('fp', document.getElementById('fate-pausa').value);
+        params.set('ob', currentOrarioBase);
+        
+        const eff = document.getElementById('orario-effettivo').value;
+        if(eff) params.set('eff', eff);
+        
+        const sd = document.getElementById('sede').value;
+        if(sd) params.set('sd', sd);
+
+        // Serializzazione "smart" degli operatori (solo le eccezioni!)
+        let opData = [];
+        operatori.forEach((op, index) => {
+            // Se l'operatore differisce dal default, lo salviamo in un formato ultra compatto: [indice, orarioEntrata, orarioUscita(se esce prima), faPausa(0 o 1)]
+            // Calcoliamo cosa dovrebbe essere il default in base a `currentOrarioBase` e `anticipati`
+            const numAnticipati = parseInt(document.getElementById('anticipati').value) || 0;
+            let expectedOraEntrata = "00:00";
+            if (currentOrarioBase === '20:30') expectedOraEntrata = (index < numAnticipati) ? "20:30" : "20:45";
+            if (currentOrarioBase === '19:30') expectedOraEntrata = (index < numAnticipati) ? "19:30" : "19:45";
+
+            if (op.oraEntrata !== expectedOraEntrata || op.escePrima || !op.faPausa) {
+                opData.push(`${index}_${op.oraEntrata}_${op.escePrima ? op.oraUscita : 'x'}_${op.faPausa ? 1 : 0}`);
+            }
+        });
+        
+        if (opData.length > 0) {
+            params.set('ops', opData.join('-'));
+        }
+
+        const newUrl = window.location.protocol + "//" + window.location.host + window.location.pathname + '?' + params.toString();
         window.history.replaceState({path: newUrl}, '', newUrl);
     }
 
     function caricaDaURL() {
         const params = new URLSearchParams(window.location.search);
-        if (params.has('d')) {
+        
+        // Verifica se ci sono parametri per capire se è un link condiviso
+        if (params.has('cS') || params.has('cF') || params.has('cG')) {
             try {
-                const decoded = decodeURIComponent(atob(params.get('d')));
-                const data = JSON.parse(decoded);
+                document.getElementById('colli-sala').value = params.get('cS') || '';
+                document.getElementById('colli-freschi').value = params.get('cF') || '';
+                document.getElementById('colli-gelo').value = params.get('cG') || '';
                 
-                document.getElementById('colli-sala').value = data.cS || '';
-                document.getElementById('colli-freschi').value = data.cF || '';
-                document.getElementById('colli-gelo').value = data.cG || '';
-                document.getElementById('avanzi-sala').value = data.aS || '';
-                document.getElementById('avanzi-freschi').value = data.aF || '';
-                document.getElementById('avanzi-gelo').value = data.aG || '';
-                document.getElementById('scarto').value = data.sc || 10;
-                document.getElementById('pausa').value = data.pa || 30;
-                document.getElementById('persone').value = data.pe || 6;
-                document.getElementById('anticipati').value = data.ant || 2;
-                document.getElementById('capozona').value = data.cz || 90;
-                document.getElementById('fate-pausa').value = data.fp || 'si';
-                document.getElementById('orario-effettivo').value = data.eff || '';
-                document.getElementById('sede').value = data.sd || '';
+                document.getElementById('avanzi-sala').value = params.get('aS') || '';
+                document.getElementById('avanzi-freschi').value = params.get('aF') || '';
+                document.getElementById('avanzi-gelo').value = params.get('aG') || '';
                 
-                if(data.ob) {
-                    currentOrarioBase = data.ob;
-                    setOrarioBaseUI(data.ob);
+                document.getElementById('scarto').value = params.get('sc') || 10;
+                document.getElementById('pausa').value = params.get('pa') || 30;
+                document.getElementById('persone').value = params.get('pe') || 6;
+                document.getElementById('anticipati').value = params.get('ant') || 2;
+                document.getElementById('capozona').value = params.get('cz') || 90;
+                document.getElementById('fate-pausa').value = params.get('fp') || 'si';
+                document.getElementById('orario-effettivo').value = params.get('eff') || '';
+                document.getElementById('sede').value = params.get('sd') || '';
+                
+                const ob = params.get('ob');
+                if (ob) {
+                    currentOrarioBase = ob;
+                    setOrarioBaseUI(ob);
                 }
-                if(data.op) operatori = data.op;
+
+                // Ricostruiamo la squadra standard in base ai parametri decodificati
+                aggiornaNumeroSquadra(true); // Genera squadra con i default
+
+                // Adesso applichiamo le "eccezioni" degli operatori se ci sono
+                const opsString = params.get('ops');
+                if (opsString) {
+                    const exceptions = opsString.split('-');
+                    exceptions.forEach(ex => {
+                        const parts = ex.split('_'); // [index, orarioEntrata, oraUscita, faPausa]
+                        const idx = parseInt(parts[0]);
+                        if (operatori[idx]) {
+                            operatori[idx].oraEntrata = parts[1];
+                            if (parts[2] !== 'x') {
+                                operatori[idx].escePrima = true;
+                                operatori[idx].oraUscita = parts[2];
+                            }
+                            operatori[idx].faPausa = parts[3] === '1';
+                        }
+                    });
+                }
                 
-                return true;
+                return true; // Ritorna true indicando che il caricamento è andato a buon fine
             } catch(e) {
-                console.error("Errore decodifica URL", e);
+                console.error("Errore decodifica URL Parametri", e);
             }
         }
         return false;
@@ -1346,7 +1405,6 @@
                 url: url
             }).catch(console.error);
         } else {
-            // Fallback copy to clipboard
             navigator.clipboard.writeText(text + url).then(() => {
                 alert("Link e risultati copiati negli appunti!");
             }).catch(err => {
