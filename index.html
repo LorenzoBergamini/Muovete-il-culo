@@ -17,6 +17,8 @@
             --border-color: #334155;
             --danger: #ef4444;
             --warning: #f59e0b;
+            --share: #8b5cf6;
+            --share-hover: #7c3aed;
         }
 
         body {
@@ -283,47 +285,70 @@
             background-color: var(--primary-hover);
         }
 
+        .btn-share {
+            background-color: var(--share);
+            box-shadow: 0 4px 6px -1px rgba(139, 92, 246, 0.4);
+        }
+
+        .btn-share:hover {
+            background-color: var(--share-hover);
+        }
+
         .results-header {
             display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 12px;
-            flex-wrap: wrap;
-            gap: 10px;
+            flex-direction: column;
+            align-items: stretch;
+            margin-bottom: 16px;
+            gap: 12px;
         }
 
         .results-header h3 {
             margin: 0;
             font-size: 1.2rem;
             font-weight: 700;
+            text-align: center;
+        }
+
+        .sede-input {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 0.95rem;
+            width: 100%;
         }
 
         .actual-time-box {
             background: rgba(255, 255, 255, 0.05);
             border: 1px solid var(--border-color);
             border-radius: 8px;
-            padding: 8px;
+            padding: 10px;
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 4px;
+            gap: 6px;
+            width: 100%;
+            box-sizing: border-box;
         }
 
         .actual-time-box label {
-            font-size: 0.7rem;
+            font-size: 0.75rem;
             text-transform: uppercase;
             letter-spacing: 0.05em;
             color: var(--text-muted);
             margin: 0;
+            font-weight: bold;
         }
 
         .actual-time-box input {
             background: transparent;
             border: 1px solid rgba(255, 255, 255, 0.2);
             color: var(--text-main);
-            padding: 4px;
-            border-radius: 4px;
-            font-size: 1rem;
+            padding: 6px;
+            border-radius: 6px;
+            font-size: 1.1rem;
             font-weight: bold;
             width: auto;
             text-align: center;
@@ -493,6 +518,7 @@
             .input-group.full-width { grid-column: span 1; }
             .worker-controls { grid-template-columns: 1fr; }
             .btn-group-toggle { flex-direction: column; }
+            .btn-container { flex-direction: column; }
         }
     </style>
 </head>
@@ -552,7 +578,6 @@
                 <span>👥</span> Personale
             </div>
 
-            <!-- GRID FOR SQUAD SIZE AND EARLY ENTRANTS -->
             <div class="grid-2" style="margin-bottom: 4px;">
                 <div class="input-group" style="margin-bottom: 0;">
                     <label for="persone">Numero persone in squadra</label>
@@ -564,7 +589,6 @@
                 </div>
             </div>
 
-            <!-- ORARIO ENTRATA CON BOTTONI -->
             <div class="input-group" style="margin-top: 15px;">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
                     <label style="margin-bottom: 0;">Orario Entrata</label>
@@ -581,7 +605,6 @@
                 </div>
             </div>
 
-            <!-- CONTAINER CONFIGURAZIONE SQUADRA (Mostrato solo se "Personalizzato" è attivo) -->
             <div class="accordion-content" id="workers-customizer">
                 <div class="common-time-setter">
                     <label style="color: var(--text-main);">Imposta orario di ingresso comune:</label>
@@ -592,11 +615,10 @@
                 </div>
 
                 <div id="workers-list" style="display: flex; flex-direction: column; gap: 8px;">
-                    <!-- Righe operatori generate dinamicamente -->
+                    <!-- Righe operatori -->
                 </div>
             </div>
 
-            <!-- RIQUADRO "FATE LA PAUSA?" -->
             <div class="box-fate-pausa">
                 <label for="fate-pausa"><strong>Fate la pausa?</strong></label>
                 <select id="fate-pausa" onchange="gestisciFatePausa()">
@@ -605,7 +627,6 @@
                 </select>
             </div>
 
-            <!-- ACCORDION PER PARAMETRI EXTRA -->
             <button class="accordion-btn" onclick="toggleAccordion('extra-params', this)" style="margin-top: 10px; background: #1e293b; border: 1px dashed var(--border-color);">
                 <span>⚙️ Parametri Extra (Pausa, Scarto e Capozona)</span>
                 <span class="accordion-arrow">▼</span>
@@ -629,17 +650,21 @@
                 </div>
             </div>
 
-            <button class="btn-main" onclick="mostraRisultati()" style="margin-top: 20px;">
+            <button class="btn-main" onclick="mostraRisultati(true)" style="margin-top: 20px;">
                 <span>🚀</span> Calcola Orari Uscita
             </button>
         </div>
     </div>
 
-    <!-- VIEW 2: RISULTATI (Nascosta all'avvio) -->
+    <!-- VIEW 2: RISULTATI -->
     <div id="view-results" style="width: 100%; display: none; flex-direction: column; gap: 16px;">
         <div class="card">
             <div class="results-header">
                 <h3>📈 Orari di Uscita Stimati</h3>
+                
+                <!-- Input Sede -->
+                <input type="text" id="sede" class="sede-input" placeholder="📍 Inserisci nome sede (opzionale)" onchange="calcolaTutto()">
+                
                 <div class="actual-time-box">
                     <label for="orario-effettivo">Orario uscita effettivo</label>
                     <input type="time" id="orario-effettivo" onchange="calcolaTutto()">
@@ -653,17 +678,22 @@
             <div style="overflow-x: auto;">
                 <table>
                     <thead id="results-thead">
-                        <!-- Intestazione dinamica -->
+                        <!-- Intestazione -->
                     </thead>
                     <tbody id="results-tbody">
-                        <!-- Risultati generati dinamicamente -->
+                        <!-- Risultati -->
                     </tbody>
                 </table>
             </div>
 
-            <button class="btn-main btn-secondary" onclick="tornaAiDati()" style="margin-top: 20px;">
-                <span>🔙</span> Modifica Dati
-            </button>
+            <div class="btn-container" style="display: flex; gap: 12px; margin-top: 20px;">
+                <button class="btn-main btn-secondary" onclick="tornaAiDati()" style="margin-top: 0; flex: 1;">
+                    <span>🔙</span> Modifica Dati
+                </button>
+                <button class="btn-main btn-share" onclick="condividiRisultati()" style="margin-top: 0; flex: 1;">
+                    <span>📤</span> Condividi
+                </button>
+            </div>
         </div>
     </div>
 
@@ -678,9 +708,18 @@
     let currentDatiCalcolo = []; 
 
     window.onload = function() {
-        caricaImpostazioniSalvate();
-        rilevaGiornoAutomatico();
-        aggiornaNumeroSquadra(true);
+        const caricatoDaURL = caricaDaURL();
+
+        if (!caricatoDaURL) {
+            caricaImpostazioniSalvate();
+            rilevaGiornoAutomatico();
+            aggiornaNumeroSquadra(true);
+        } else {
+            // Se caricato da url, assicurati che la UI rifletta i dati correnti (compresi operatori)
+            renderOperatori();
+            document.getElementById('text-scarto-val').innerText = document.getElementById('scarto').value || 0;
+            mostraRisultati(false); // mostriamo risultati ma NON svuotiamo orario effettivo
+        }
 
         document.getElementById('scarto').addEventListener('input', function() {
             document.getElementById('text-scarto-val').innerText = this.value || 0;
@@ -882,6 +921,7 @@
     function aggiornaDatoOperatore(index, campo, valore) {
         operatori[index][campo] = valore;
         salvaImpostazioniGenerali();
+        if(document.getElementById('view-results').style.display === 'flex') calcolaTutto();
     }
 
     function toggleEscePrima(index, checked) {
@@ -889,6 +929,7 @@
         const container = document.getElementById(`esce-prima-container-${index}`);
         container.style.display = checked ? 'block' : 'none';
         salvaImpostazioniGenerali();
+        if(document.getElementById('view-results').style.display === 'flex') calcolaTutto();
     }
 
     function applicaOrarioComune() {
@@ -900,9 +941,11 @@
         });
         renderOperatori();
         salvaImpostazioniGenerali();
+        if(document.getElementById('view-results').style.display === 'flex') calcolaTutto();
     }
 
     function timeToDecimal(timeStr) {
+        if(!timeStr) return 0;
         const [h, m] = timeStr.split(':').map(Number);
         return h + (m / 60);
     }
@@ -917,8 +960,10 @@
         return dec1 - dec2;
     }
 
-    function mostraRisultati() {
-        document.getElementById('orario-effettivo').value = '';
+    function mostraRisultati(clearEffettivo = true) {
+        if (clearEffettivo) {
+            document.getElementById('orario-effettivo').value = '';
+        }
 
         calcolaTutto();
         
@@ -932,6 +977,10 @@
         document.getElementById('view-results').style.display = 'none';
         document.getElementById('view-inputs').style.display = 'flex';
         
+        // Pulisce l'URL in modo che il tasto ricarica funzioni senza link condiviso
+        const newUrl = window.location.protocol + "//" + window.location.host + window.location.pathname;
+        window.history.replaceState({path: newUrl}, '', newUrl);
+
         window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -950,13 +999,13 @@
         const defaultPausaMinuti = parseFloat(document.getElementById('pausa').value) || 0;
         const fatePausa = document.getElementById('fate-pausa').value;
         const orarioEffettivo = document.getElementById('orario-effettivo').value;
+        const sede = document.getElementById('sede').value;
         
-        // BUG FIX: Sottraiamo le ore del capozona dal totale a disposizione della squadra!
         const minutiCapozona = parseFloat(document.getElementById('capozona').value) || 0;
         const oreCapozonaNonProduttive = minutiCapozona / 60;
 
         if (colli <= 0) {
-            return;
+            // Evita di svuotare se l'utente sta solo cancellando un attimo. Ma non mostrare niente di strano.
         }
 
         let colliNetti = 0;
@@ -1005,10 +1054,8 @@
         currentDatiCalcolo = []; 
 
         medie.forEach(media => {
-            // Sottraiamo le ore del capozona. Il budget ore squadra diminuisce, 
-            // quindi si deve uscire prima per raggiungere la stessa media.
             let oreUomoTotaliRichieste = (colliNetti / media) - oreCapozonaNonProduttive;
-            oreUomoTotaliRichieste = Math.max(0, oreUomoTotaliRichieste); // evito orari negativi
+            oreUomoTotaliRichieste = Math.max(0, oreUomoTotaliRichieste); 
 
             const uscitaSenzaPausa = eseguiCalcoloUscita(oreUomoTotaliRichieste, 0, orarioMinimoIngresso);
             const uscitaConPausa = eseguiCalcoloUscita(oreUomoTotaliRichieste, defaultPausaMinuti / 60, orarioMinimoIngresso);
@@ -1061,6 +1108,7 @@
         `;
 
         salvaImpostazioniGenerali();
+        aggiornaURL(); // Salva sempre lo stato nell'URL
     }
 
     function valutaOrarioEffettivo(orarioEffettivo, fatePausa) {
@@ -1196,13 +1244,114 @@
         if (localStorage.getItem('rif_fate_pausa') !== null) {
             document.getElementById('fate-pausa').value = localStorage.getItem('rif_fate_pausa');
         } else {
-            document.getElementById('fate-pausa').value = 'si'; // Default (Fanno la pausa)
+            document.getElementById('fate-pausa').value = 'si'; // Default
         }
 
         if (localStorage.getItem('rif_capozona') !== null) {
             document.getElementById('capozona').value = localStorage.getItem('rif_capozona');
         } else {
             document.getElementById('capozona').value = '90'; // Default
+        }
+    }
+
+    // --- FUNZIONI DI CONDIVISIONE TRAMITE URL ---
+    function aggiornaURL() {
+        const data = {
+            cS: document.getElementById('colli-sala').value,
+            cF: document.getElementById('colli-freschi').value,
+            cG: document.getElementById('colli-gelo').value,
+            aS: document.getElementById('avanzi-sala').value,
+            aF: document.getElementById('avanzi-freschi').value,
+            aG: document.getElementById('avanzi-gelo').value,
+            sc: document.getElementById('scarto').value,
+            pa: document.getElementById('pausa').value,
+            pe: document.getElementById('persone').value,
+            ant: document.getElementById('anticipati').value,
+            cz: document.getElementById('capozona').value,
+            fp: document.getElementById('fate-pausa').value,
+            ob: currentOrarioBase,
+            eff: document.getElementById('orario-effettivo').value,
+            sd: document.getElementById('sede').value,
+            op: operatori
+        };
+        const str = JSON.stringify(data);
+        const encoded = btoa(encodeURIComponent(str));
+        const newUrl = window.location.protocol + "//" + window.location.host + window.location.pathname + '?d=' + encoded;
+        window.history.replaceState({path: newUrl}, '', newUrl);
+    }
+
+    function caricaDaURL() {
+        const params = new URLSearchParams(window.location.search);
+        if (params.has('d')) {
+            try {
+                const decoded = decodeURIComponent(atob(params.get('d')));
+                const data = JSON.parse(decoded);
+                
+                document.getElementById('colli-sala').value = data.cS || '';
+                document.getElementById('colli-freschi').value = data.cF || '';
+                document.getElementById('colli-gelo').value = data.cG || '';
+                document.getElementById('avanzi-sala').value = data.aS || '';
+                document.getElementById('avanzi-freschi').value = data.aF || '';
+                document.getElementById('avanzi-gelo').value = data.aG || '';
+                document.getElementById('scarto').value = data.sc || 10;
+                document.getElementById('pausa').value = data.pa || 30;
+                document.getElementById('persone').value = data.pe || 6;
+                document.getElementById('anticipati').value = data.ant || 2;
+                document.getElementById('capozona').value = data.cz || 90;
+                document.getElementById('fate-pausa').value = data.fp || 'si';
+                document.getElementById('orario-effettivo').value = data.eff || '';
+                document.getElementById('sede').value = data.sd || '';
+                
+                if(data.ob) {
+                    currentOrarioBase = data.ob;
+                    setOrarioBaseUI(data.ob);
+                }
+                if(data.op) operatori = data.op;
+                
+                return true;
+            } catch(e) {
+                console.error("Errore decodifica URL", e);
+            }
+        }
+        return false;
+    }
+
+    function condividiRisultati() {
+        const sede = document.getElementById('sede').value || 'Non specificata';
+        const effettivo = document.getElementById('orario-effettivo').value;
+        const colli = (parseFloat(document.getElementById('colli-sala').value) || 0) + 
+                      (parseFloat(document.getElementById('colli-freschi').value) || 0) + 
+                      (parseFloat(document.getElementById('colli-gelo').value) || 0);
+                      
+        let text = `🛒 Risultati Turno Rifornimento
+`;
+        text += `📍 Sede: ${sede}
+`;
+        text += `📦 Colli totali: ${colli}
+`;
+        if (effettivo) {
+            text += `✅ Orario uscita effettivo: ${effettivo}
+`;
+        }
+        text += `
+🔗 Clicca qui per vedere il dettaglio:
+`;
+        
+        const url = window.location.href;
+
+        if (navigator.share) {
+            navigator.share({
+                title: 'Risultati Rifornimento',
+                text: text,
+                url: url
+            }).catch(console.error);
+        } else {
+            // Fallback copy to clipboard
+            navigator.clipboard.writeText(text + url).then(() => {
+                alert("Link e risultati copiati negli appunti!");
+            }).catch(err => {
+                alert("Impossibile copiare. Copia manualmente l'URL in alto.");
+            });
         }
     }
 </script>
